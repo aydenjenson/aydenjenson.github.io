@@ -53,20 +53,6 @@ export function stopLoop(video) {
   video.pause();
 }
 
-/** Same markup as chars() in src/pages/components.js, for labels that change. */
-export function setChars(el, text) {
-  let i = 0;
-  const words = text.split(' ').map((word) => {
-    const letters = [...word].map((ch) => `<span class="ch" style="--i:${i++}">${escapeHtml(ch)}</span>`).join('');
-    return `<span class="w">${letters}</span>`;
-  });
-  el.innerHTML = `<span class="chars" aria-hidden="true">${words.join(' ')}</span><span class="sr">${escapeHtml(text)}</span>`;
-}
-
-function escapeHtml(s) {
-  return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-}
-
 /** 95 -> "1:35" */
 export function clock(seconds) {
   const s = Math.max(0, Math.floor(seconds || 0));

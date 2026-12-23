@@ -14,6 +14,10 @@
 //   node tools/media.js poster <video-or-image> <project-slug> [--at 4]
 //       Still frame          -> media/posters/<slug>.jpg
 //
+//   node tools/media.js stills <film> <project-slug> --at 2.4,13.2,18,25.2,15.6 [--crop w:h:x:y]
+//       Frames under the credits on the project page -> media/stills/<slug>-1-900.webp, <slug>-1-1700.webp, <slug>-2-...
+//       Only for films hosted on the site. Computers show the first four, phones all five (the third one large).
+//
 //   node tools/media.js photo  <image-or-folder> <category> [--name 07-barber]
 //       Web sizes            -> media/photos/<category>/<name>-900.webp, -1700.webp, -2500.webp
 //
@@ -248,6 +252,19 @@ function makePortrait(input) {
   const dir = path.join(MEDIA, 'about');
   ensureDir(dir);
   writeSizes(input, dir, 'portrait', [900, 1700]);
+}
+
+/** Frames of a film, in the order given, for the stills on its project page. */
+function makeStills(input, slug, { at, crop } = {}) {
+  if (!at || at === true) fail('Say which moments to use, in seconds: --at 2.4,13.2,18');
+  const dir = path.join(MEDIA, 'stills');
+  ensureDir(dir);
+  String(at).split(',').forEach((time, i) => {
+    const frame = path.join(dir, `.${slug}-frame.png`);
+    run('ffmpeg', ['-v', 'error', '-y', '-ss', String(Number(time)), '-i', input, '-frames:v', '1', '-update', '1', ...(crop ? ['-vf', `crop=${crop}`] : []), frame]);
+    writeSizes(frame, dir, `${slug}-${i + 1}`, [900, 1700]);
+    fs.unlinkSync(frame);
+  });
 }
 
 /** Write one .webp per long-edge size, skipping sizes bigger than the original. */
@@ -521,6 +538,7 @@ async function dispatch(cmd, positional, flags) {
     case 'loop': return makeLoop(needFile(a), checkSlug(b), flags);
     case 'film': return makeFilm(needFile(a), checkSlug(b), { maxMb: flags['max-mb'] || flags.maxMb || 30 });
     case 'poster': return makePoster(needFile(a), checkSlug(b), flags);
+    case 'stills': return makeStills(needFile(a), checkSlug(b), flags);
     case 'photo': return makePhoto(needFile(a), b, flags);
     case 'grade': return makeGrade(needFile(a), b, flags);
     case 'portrait': return makePortrait(needFile(a));
@@ -530,7 +548,7 @@ async function dispatch(cmd, positional, flags) {
     case 'loop-stills': return makeAllLoopStills();
     case 'batch': return batch(a);
     default:
-      console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 32).map((l) => l.replace(/^\/\/ ?/, '')).join('\n'));
+      console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 36).map((l) => l.replace(/^\/\/ ?/, '')).join('\n'));
       return undefined;
   }
 }

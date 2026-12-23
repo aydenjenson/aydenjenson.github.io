@@ -8,6 +8,7 @@
 // a normal `node build.js` (and so the published site) leaves it out.
 //
 //   /lab/      the options page
+//   /lab/home/ and /lab/photo/   effects to try on a copy of the real page (tryouts.js)
 //
 // When Ayden picks an option, build it into src/ properly and remove it here.
 // Styles: lab/assets/lab.css. Behaviour: lab/assets/lab.js.
@@ -23,7 +24,7 @@
 // from this page. The wording itself is in content/site.json.
 //   A1   name size: the largest of four, with a smaller gap between the name
 //        and the line under it
-//   A2   the tagline is "Create content WORTH watching." (capital C, a
+//   A2   the tagline was "Create content WORTH watching." (capital C, a
 //        period), centered and as wide as the page
 //   A4   "Color Grading Showcase" and the text under it
 //   A6   photography: he looked at four page layouts and three home page
@@ -39,6 +40,7 @@
 // last present in commit 1ab950f.
 import { esc, html } from '../src/lib/html.js';
 import { labPage, section } from './shared.js';
+import { tryoutPages } from './tryouts.js';
 
 // The stand-in reel on the home page is five clips. Rough start time of each, in seconds.
 const REEL_SEGMENTS = [
@@ -159,5 +161,5 @@ function indexPage(ctx) {
 }
 
 export function labPages(ctx) {
-  return [indexPage(ctx)];
+  return [indexPage(ctx), ...tryoutPages(ctx)];
 }

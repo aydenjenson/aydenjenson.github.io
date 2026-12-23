@@ -131,6 +131,9 @@ function buildProjects(site, rawProjects, media) {
 
     let ratio = parseAspect(raw.aspect);
     if (film?.width && film?.height) ratio = film.width / film.height;
+    // "picture": the shape of the picture itself when black bars are baked into the
+    // film file. The page shows only that part; the file is not changed.
+    if (raw.picture) ratio = parseAspect(raw.picture) || ratio;
     if (!ratio) ratio = 16 / 9;
     const orientation = ratio < 0.9 ? 'portrait' : ratio < 1.5 ? 'classic' : 'landscape';
     const tileRatio = orientation === 'portrait' ? 0.8 : Math.min(ratio, 2.2);
@@ -141,6 +144,7 @@ function buildProjects(site, rawProjects, media) {
       ytId,
       film,
       loop,
+      stills: film ? media.stills[slug] || [] : [],
       poster,
       ratio: ratio.toFixed(4),
       orientation,
@@ -167,11 +171,18 @@ function buildPhotos(site, media, photoNotes) {
   // its photos are not shown anywhere and are not copied into dist/. The files
   // stay in media/, so taking "hidden" away brings them back.
   const hiddenFolders = configured.filter((c) => c.hidden).map((c) => c.folder);
+  // Single photos are left off the same way: "hiddenPhotos": ["brand/04-interview"].
+  const hiddenPhotos = site.photography.hiddenPhotos || [];
+  for (const id of hiddenPhotos) if (!media.photos.some((img) => img.id === id)) warn(`content/site.json: photography.hiddenPhotos lists "${id}", but there is no such photo in media/photos/.`);
   const hiddenCount = media.photos.filter((img) => hiddenFolders.includes(img.category)).length;
   if (hiddenCount) warn(`${hiddenCount} photo(s) in media/photos/${hiddenFolders.join(', media/photos/')} are not on the site: the folder is marked "hidden" in content/site.json (Ayden chose to leave them out).`);
 
+  const groups = site.photography.order || []; // one list per color palette
+  const order = groups.flat();
+  for (const id of order) if (!media.photos.some((img) => img.id === id)) warn(`content/site.json: photography.order lists "${id}", but there is no such photo in media/photos/.`);
+  const place = (img) => (order.includes(img.id) ? order.indexOf(img.id) : order.length);
   const photos = media.photos
-    .filter((img) => !hiddenFolders.includes(img.category))
+    .filter((img) => !hiddenFolders.includes(img.category) && !hiddenPhotos.includes(img.id))
     .map((img) => {
       const categoryLabel = labelFor(img.category);
       return {
@@ -179,10 +190,12 @@ function buildPhotos(site, media, photoNotes) {
         categoryLabel,
         alt: captions[img.id] || `${categoryLabel} photography by ${site.name}, ${site.location.city}, ${site.location.region}`,
         full: img.sources[img.sources.length - 1],
+        group: groups.findIndex((g) => g.includes(img.id)),
       };
     })
-    // File names decide the order across every folder: 01-..., 02-..., 03-...
-    .sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }) || a.category.localeCompare(b.category));
+    // photography.order in site.json is the order on the page (matching color palettes, Ayden's
+    // pick). A photo that is not in that list comes after it, by file name: 01-..., 02-..., 03-...
+    .sort((a, b) => place(a) - place(b) || a.name.localeCompare(b.name, 'en', { numeric: true }) || a.category.localeCompare(b.category));
 
   const folders = [...new Set([...configured.map((c) => c.folder), ...photos.map((p) => p.category)])]
     .filter((folder) => !hiddenFolders.includes(folder));
@@ -192,7 +205,7 @@ function buildPhotos(site, media, photoNotes) {
     tab: configured.find((c) => c.folder === folder)?.tab !== false,
     count: photos.filter((p) => p.category === folder).length,
   }));
-  return { photos, photoCategories, hiddenFolders };
+  return { photos, photoCategories, hiddenFolders, hiddenPhotos };
 }
 
 /**
@@ -201,15 +214,20 @@ function buildPhotos(site, media, photoNotes) {
  *   03-seraphim-studios                        -> Seraphim Studios, named after the project
  *   05-the-beauty-of-color-grading-dirt-bike   -> that project, named "Dirt Bike"
  */
-function buildGrades(media, projects) {
-  return media.grades.map((pair) => {
+function buildGrades(site, media, projects, rawProjects) {
+  // home.hiddenGrades keeps a pair's files but leaves it off the site. A pair cut
+  // from a hidden project keeps its short name and simply has no link.
+  const off = site.home.hiddenGrades || [];
+  const known = [...projects, ...rawProjects.filter((r) => r.hidden)];
+  return media.grades.filter((pair) => !off.includes(pair.name)).map((pair) => {
     const rest = pair.name.replace(/^\d+-/, '');
-    const project = projects
+    const owner = known
       .filter((p) => rest === p.slug || rest.startsWith(`${p.slug}-`))
       .sort((a, b) => b.slug.length - a.slug.length)[0] || null;
-    const extra = project ? rest.slice(project.slug.length + 1) : rest;
+    const project = owner && !owner.hidden ? owner : null;
+    const extra = owner ? rest.slice(owner.slug.length + 1) : rest;
     const named = extra.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
-    return { ...pair, project, label: named || project.title };
+    return { ...pair, project, label: named || owner.title };
   });
 }
 
@@ -323,8 +341,12 @@ export function build() {
     if (!(site.about.clients || []).includes(name)) warn(`"Worked With" link for "${name}": that name is not in the list (about.clients in content/site.json), so the link is not used.`);
     else if (!projects.some((p) => p.slug === slug)) warn(`"Worked With" link for "${name}": there is no project "${slug}", so the name is shown without a link.`);
   }
-  const { photos, photoCategories, hiddenFolders } = buildPhotos(site, media, photoNotes);
-  const grades = buildGrades(media, projects);
+  for (const [name, file] of Object.entries(site.about.clientLogos || {})) {
+    if (!(site.about.clients || []).includes(name)) warn(`"Worked With" logo for "${name}": that name is not in the list (about.clients in content/site.json), so the logo is not used.`);
+    else if (!media.logos[file]) warn(`"Worked With" logo for "${name}": media/logos/${file} was not found, so the name is shown as text.`);
+  }
+  const { photos, photoCategories, hiddenFolders, hiddenPhotos } = buildPhotos(site, media, photoNotes);
+  const grades = buildGrades(site, media, projects, rawProjects);
   const featured = projects.filter((p) => p.featured);
 
   // Cache-busting: /assets/css/main.css -> /assets/css/main.css?v=1a2b3c4d
@@ -408,8 +430,14 @@ export function build() {
   copyDir(path.join(ROOT, 'src', 'assets'), path.join(DIST, 'assets'));
   // Photo folders marked "hidden" in site.json are not published at all.
   const hiddenDirs = hiddenFolders.map((folder) => path.join(ROOT, 'media', 'photos', folder) + path.sep);
+  // The same goes for single hidden photos, hidden projects and hidden before/after pairs.
+  const hiddenFiles = [
+    ...hiddenPhotos.map((id) => new RegExp(`/media/photos/${id}(-\\d+)?\\.\\w+$`)),
+    ...rawProjects.filter((r) => r.hidden).map((r) => new RegExp(`/media/(loops|films|posters|posters/thumbs|stills)/${slugify(r.slug || r.title)}(-hd|-sm|-\\d+-\\d+)?\\.\\w+$`)),
+    ...(site.home.hiddenGrades || []).map((name) => new RegExp(`/media/grades/${name}-(after|before|before-sim)(-\\d+)?\\.\\w+$`)),
+  ];
   copyDir(path.join(ROOT, 'media'), path.join(DIST, 'media'), (name, src) => !name.startsWith('.') && !/\.(md|txt)$/i.test(name)
-    && !hiddenDirs.some((dir) => src.startsWith(dir)));
+    && !hiddenDirs.some((dir) => src.startsWith(dir)) && !hiddenFiles.some((re) => re.test(src.split(path.sep).join('/'))));
   copyDir(path.join(ROOT, 'public'), DIST);
   if (LAB) copyDir(path.join(ROOT, 'lab', 'assets'), path.join(DIST, 'lab-assets'));
 

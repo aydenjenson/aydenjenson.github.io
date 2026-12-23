@@ -63,8 +63,6 @@ content:
                   label: Brand & Commercial
                 - name: creative
                   label: Creative & Film
-                - name: weddings
-                  label: Weddings
           - name: client
             label: Client (leave empty for a personal film). To link a name, write [Name](https://...)
             type: string

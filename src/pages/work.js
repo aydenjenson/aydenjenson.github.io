@@ -10,7 +10,7 @@
 //   .work__window   the part of the screen the list shows through (it fades out at the top and bottom)
 //   .work__list     the scrolling box with every title, as a link to the project page
 //   .work__credits  type, client, year and length of the title in the middle
-//   .work__cats     All / Brand & Commercial / Creative & Film / Weddings
+//   .work__cats     All / Brand & Commercial / Creative & Film
 //
 // Without JavaScript the same markup falls back to a plain list of links.
 import { esc, html, clock, plain } from '../lib/html.js';
@@ -62,7 +62,17 @@ export function workPage(ctx) {
     </div>
     <p class="work__hint" aria-hidden="true">Scroll the list</p>
   </div>
-</section>`;
+</section>
+<script>
+  // Coming back from a film: show that film's picture from the first moment (work.js remembers which).
+  (function () {
+    var layers = document.querySelectorAll('.work__layer'), at;
+    try { at = layers[sessionStorage.getItem('aj-work-index')]; } catch (e) {}
+    if (!at) return;
+    layers[0].classList.remove('is-active'); at.classList.add('is-active');
+    at.querySelectorAll('img[data-src]').forEach(function (img) { img.src = img.dataset.src; img.removeAttribute('data-src'); });
+  })();
+</script>`;
 
   return {
     path: '/work/',

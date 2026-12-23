@@ -14,21 +14,22 @@ Everything here is written for you, not for a developer. The steps are in the or
 
 Ask Claude: **"Start the preview."** The site opens in the Browser pane inside the Claude app. While the preview is running you can also open it in Chrome at `http://localhost:4321`. It only works on this PC and only while the preview is running.
 
-**Design options page: `http://localhost:4321/lab/`** This page exists only in the preview. It is never part of the published site. It shows choices that are not built yet, using your own footage and photos. Every choice has a short code, such as "A6 page: option 2" or D4. Tell Claude the codes you want. Everything from your November revision list is answered and built in, so right now the page holds only a few earlier ideas (D1 to D4, D6 to D8). When there is a new choice to make, it will show up here.
+**Design options page: `http://localhost:4321/lab/`** This page exists only in the preview. It is never part of the published site. It shows choices that are not built yet, using your own footage and photos. Every choice has a short code, such as "A6 page: option 2" or D4. Tell Claude the codes you want. Everything from your November revision list is answered and built in, so right now the page holds only a few earlier ideas (D1 to D4, D6 to D8), plus two pages for trying things on a copy of the real page: `/lab/home/` (an opening where the color comes in) and `/lab/photo/` (photos that develop as you scroll). A bar near the bottom switches between the choices. When there is a new choice to make, it will show up here.
 
 ## What you have
 
-- A complete site: Home, Video, a page for each of 23 projects, Photo, Services, About, Contact, and a short Privacy page linked in the footer. (The menu says Video and Photo, as you asked. The page addresses still end in `/work/` and `/photography/`.)
+- A complete site: Home, Video, a page for each of 16 projects, Photo, Services, About, Contact, and a short Privacy page linked in the footer. (The menu says Video and Photo, as you asked. The page addresses still end in `/work/` and `/photography/`.)
 - 8 of your films play straight from the site with its own player. The other 15 play from YouTube when the visitor presses play.
 - 11 projects have a silent preview loop that plays on hover. The other 12 show a still until you add a loop (see "Adding motion").
-- 22 photos from your `PORTFOLIO\PHOTOS` folder on the Passport drive, sorted into People, Events, and Branding.
+- 76 photos, the ones you kept, grouped by matching color palettes: golden sunsets first, black and white last. The photos you didn't keep are hidden, not deleted.
 - Search setup for "videographer / cinematographer in Mankato, MN": page titles, descriptions, a Services page, a sitemap and the structured data Google reads.
 - No monthly cost. Hosting is free on GitHub Pages. You keep paying only for the domain at Namecheap.
 
 ## How the home page works
 
-- **Your name** sits in the middle in capitals, in its own font (Marcellus), with one small line close under it ("Cinematographer | Mankato, MN"). That line is always exactly as wide as your name, on every screen size. Both were made larger in the November 17 revisions: you picked the largest of the four sizes and asked for less space between the name and the line. The name is the only place that uses this font; headings everywhere else are in Gambarino.
-- **Under the reel** is your tagline, "Create content WORTH watching." On a computer it is one centered line that runs the full width of the page. On a phone held upright it stacks as two lines of the same width. Selected Work follows straight after it.
+- **Your name** sits in the middle in capitals, in its own font (Marcellus), with one small line close under it ("Cinematographer | Mankato, MN"). That line is always exactly as wide as your name, on every screen size. Both were made larger in the November 17 revisions: you picked the largest of the four sizes and asked for less space between the name and the line. The line sits just low enough to clear the tail of the J. The name is the only place that uses this font; headings everywhere else are in Gambarino.
+- **The opening** plays once per visit: your name arrives on black, one dark shot from the SCHEELS film fades up behind it and holds, the titles arrive, then it cuts to the reel.
+- **Under the reel** is your tagline, "Content worth watching." It is one centered line on every screen. The first time someone sees it, "worth" arrives last, in bold. Selected Work follows straight after it.
 - **Hover a project title:** a blurred strip of that project slides in from the side of the screen the title is on. Move away and it slides back.
 - **Click a title:** the project opens across the whole screen, sharpens and plays, and the title turns into **See project**. Click that to go to the project's page.
 - **Click your name:** back to the reel.
@@ -41,9 +42,9 @@ Ask Claude: **"Start the preview."** The site opens in the Browser pane inside t
 
 - **The six titles over the reel** are a list you choose. Right now: Spec Ad - SCHEELS, Reborn Legacy Tattoo, Seraphim Studios, Western Fest Stampede Rodeo, Super Bowl LIX, Bison in the Snow. To change it, tell Claude "put ____ on the home page instead of ____".
 - A title only plays footage when that project has a preview loop. Seraphim Studios and Super Bowl LIX don't have one yet, so they open as a still picture that drifts slowly (see "Adding motion").
-- **The "Selected Work" cards** further down the home page are the projects marked as featured.
-- **Everything else** is on the Video page. It shows one project at a time: one film fills the screen, and the list of titles moves through the middle while the film behind them changes. On a computer, rest the mouse low on the list and it scrolls on by itself; rest it high and it scrolls back; the middle stays still so you can click. The title in the middle, the one that is playing, is bold. On a phone you drag the list with a finger. The buttons at the bottom filter the list.
-- **No numbers.** The "01", "02" labels and the photo counts are gone, as you asked. The only numbers left do a job: the "01 / 22" counter when a photo is open full screen, the length of the reel, and the year and length on each project page.
+- **The "Selected Work" cards** further down the home page are the projects marked as featured. They sit in even rows, two to a row, and come up from dark as you scroll, like someone turning up a light. Click one and its picture grows into the film's page; go back and it shrinks into its place again.
+- **Everything else** is on the Video page. It shows one project at a time: one film fills the screen, and the list of titles moves through the middle while the film behind them changes. On a computer, rest the mouse low on the list and it scrolls on by itself; rest it high and it scrolls back; the middle stays still so you can click. The title in the middle, the one that is playing, is bold. On a phone you drag the list with a finger. The buttons at the bottom filter the list. Click a title and the list turns into that film on the spot. **All films** under the film, the Esc key, or the Back button brings the list back where it was. You can also pull the film down with a finger, or scroll up on a computer. Sound is a small speaker, with a line through it while the film is silent.
+- **No numbers.** The "01", "02" labels and the photo counts are gone, as you asked. The only numbers left do a job: the "01 / 76" counter when a photo is open full screen, the length of the reel, and the year and length on each project page.
 
 **Color Grading Showcase (the before and after slider)**
 
@@ -59,7 +60,7 @@ Under "Selected Work" on the home page there is one frame with a line across it.
 You asked for all of them to match, so they do:
 
 - **Title:** `Name - What it is`. Wedding films use first names only.
-- **Details, always in this order:** Type, Client, Role, Camera, Year, Length. A personal film has no Client line.
+- **Under the film, end credits, always in this order:** Role, Client and other people, Type, Camera, Year, Length. A personal film has no Client line. Your name is not in them. Films that play from your own site also show a few stills; Claude picked the moments, so say if you want others.
 - **Role** is "Cinematographer, Editor, Colorist". "Director" is added in front on commercials and pieces with planned shots.
 - **Camera** is Fujifilm X-T3 on everything so far.
 - Descriptions say "promotional" or "promotion", not "promo", and always "Fujifilm".
@@ -178,7 +179,7 @@ Claude makes the change, checks it, and shows you the preview. Nothing goes onli
 
 To add a YouTube video this way: Video projects → add an item → fill in Title, the web address name (lowercase words joined by dashes), Column, Client, Role, Camera and the YouTube link → Save.
 
-To add a photo this way: Media → Photos → open a category folder → upload. Export it from Lightroom first at about 2500 pixels on the long edge, JPEG or WebP, and start the file name with a number (`27-something.jpg`) because photos are shown in number order.
+To add a photo this way: Media → Photos → open a category folder → upload. Export it from Lightroom first at about 2500 pixels on the long edge, JPEG or WebP, and start the file name with a number (`27-something.jpg`) then ask Claude to put it in the right color group (a new photo shows up last until then).
 
 This editor has not been tried against your live repository yet. If a screen looks wrong, tell Claude and it can adjust the settings file.
 
@@ -191,7 +192,7 @@ Cutting preview loops and making web-sized copies of films. These need the origi
 A preview loop is an 8 to 10 second silent clip. It is what plays when someone hovers a project, and behind your name on the home page.
 
 These 12 projects don't have one yet and show a still instead:
-Seraphim Studios, OxCB, Iron Alliance, Super Bowl LIX, Fresh Air, New Ulm Roll In, both music videos, and four weddings (Kylie + Arnold, Justin + Veronica, Dylan + Riley, Skylar + Devin).
+Seraphim Studios, OxCB, Iron Alliance, Super Bowl LIX, Fresh Air, New Ulm Roll In, the TrayAye music video, and two weddings (Justin + Veronica, Dylan + Riley).
 
 Do Seraphim Studios and Super Bowl LIX first, because they are two of the six titles on the home page. Fresh Air is next: it is one of the "Selected work" cards.
 
@@ -230,7 +231,7 @@ The reference sites use paid or private typefaces (Kai Blamey's is a commercial 
 
 - **Gambarino** for the headings. It replaced Instrument Serif, which you found a little generic. Its letters are wider, so it is set slightly smaller: every heading breaks onto lines exactly where it did before.
 - **Marcellus**, in capitals, for your name on the home screen. It is used nowhere else.
-- **Inter Tight** for the small capital labels, as before.
+- **Inter Tight** for the small labels, now in normal letters instead of capitals.
 
 All three are loaded from your own site. Nobody else's server is contacted for a font.
 
@@ -238,14 +239,15 @@ All three are loaded from your own site. Nobody else's server is contacted for a
 
 ## Still worth checking
 
-- **Project categories.** Which group each project sits in on the Video page (Brand & Commercial, Creative & Film, Weddings).
+- **Project categories.** Which group each project sits in on the Video page (Brand & Commercial, Creative & Film). There is no Weddings group: the two wedding films you kept sit in Creative & Film. Work you removed is hidden, not deleted, so it can come back.
 - **"Director"** was added to the role on: Spec Ad - SCHEELS, Reborn Legacy Tattoo, Seraphim Studios, the Allstar Nutrition giveaway, OxCB, both music videos, and Justin + Veronica. Say if any should not have it.
 - **Services page.** "How It Works" and "Common questions" are removed, as you asked. The title, the description, and the text for Brand Films, Commercials, and Social Media are the ones you picked on November 18. The text in the Photography row is still my draft.
 - **Commas.** Every list on the site is now written "x, y, and z", with a comma before "and" (or "&"), as you asked. A place name is not a list, so "Based in Mankato, Minnesota and open to travel." has no comma after Minnesota. Tell Claude if you spot one that was missed.
-- **"Worked With" list** on the About page. It is your list as of November 18: Seraphim Studios, Reborn Legacy Tattoo, Gigli, Allstar Nutrition, Body Art Nutrition, Hewitt, Breek Arms, Wingert Land Services, Clix Gaming. Four of the names open their project page (Seraphim Studios, Reborn Legacy Tattoo, Allstar Nutrition, and Body Art Nutrition). Tell me a name to add or remove at any time. I confirm every link with you before adding it.
+- **Your 2025 Showreel** is on the About page, right under your bio. It plays when someone presses play, never by itself.
+- **"Worked With" list** on the About page. It is your list: Seraphim Studios, Reborn Legacy Tattoo, Gigli, Allstar Nutrition, Body Art Nutrition, Hewitt Docks, Breek Arms, Wingert Land Services, Clix Gaming, Minnesota State University, Mankato, and HOTWORX. Being tried: all of them show their own logo in white, except Seraphim Studios, which is black and white with its shading. Reborn Legacy is only the RL letters. A new name shows as text until there is a clean logo file for it. Three of the names open their project page (Seraphim Studios, Reborn Legacy Tattoo, and Allstar Nutrition). Tell me a name to add or remove at any time. I confirm every link with you before adding it.
 - **Bio.** A short placeholder, written on November 17. A proper one is waiting on your answers to the interview questions (number 31 in `review/QUESTIONNAIRE.md`).
 - **About portrait** is the one from your old site at the size Adobe offers (about 1200 pixels). A full-size original will look sharper.
-- **The photos.** 22 are on the site, sorted into People, Events, and Branding. Four more (a gas pump, a diner, a turkey in the woods, a trail) fit none of the three, and you chose to leave them out. Their files are still in the project, so they can come back: just ask.
+- **The photos.** The 76 you kept are on the Photo page in the preview, grouped by matching palettes. The rest are hidden, not deleted.
 - **The Privacy page** was rewritten to be shorter and more formal. Read it once.
 
 ## If something goes wrong

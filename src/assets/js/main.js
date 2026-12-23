@@ -24,13 +24,12 @@ function ready() {
 function boot() {
   const intro = page === 'home' && html.classList.contains('first-visit') && !reduced;
   if (intro) {
-    // Name appears letter by letter over black, then the film fades up behind it.
+    // The name arrives letter by letter over black, then one shot fades up behind it
+    // and holds (home.js plays it and cuts to the reel). The rest follows the name:
+    // the times are in main.css, section 6. A slow connection waits up to 3.2 seconds.
     setTimeout(() => html.classList.add('intro-in'), 60);
-    const poster = $('.hero__img');
-    const posterLoaded = poster && !poster.complete
-      ? new Promise((resolve) => { poster.addEventListener('load', resolve, { once: true }); poster.addEventListener('error', resolve, { once: true }); })
-      : Promise.resolve();
-    Promise.all([wait(1900), Promise.race([posterLoaded, wait(3200)])]).then(ready);
+    const shot = new Promise((resolve) => { window.addEventListener('aj-opening', resolve, { once: true }); });
+    Promise.all([wait(1310), Promise.race([shot, wait(3200)])]).then(ready);
   } else {
     html.classList.remove('first-visit');
     const fonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
@@ -38,15 +37,22 @@ function boot() {
   }
 }
 
-// Coming back with the browser's Back button: lift the curtain again.
+// Coming back with the browser's Back button: the menu is closed again.
 window.addEventListener('pageshow', (event) => {
   if (event.persisted) {
-    html.classList.remove('is-leaving', 'menu-open');
+    html.classList.remove('menu-open');
+    document.body.style.overflow = '';
     html.classList.add('is-ready');
   }
 });
 
-/* ------------------------------------------------------ page transitions ---- */
+// On the Video page the list can become a film without loading a page, and the
+// address changes with it (work.js handles its own Back button). If such a film
+// was reloaded, the entry behind it needs its real page.
+const startedAt = location.pathname;
+if (page !== 'work') window.addEventListener('popstate', () => { if (location.pathname !== startedAt) location.reload(); });
+
+/* ----------------------------------------------------------------- links ---- */
 
 function initLinks() {
   const prefetched = new Set();
@@ -69,9 +75,7 @@ function initLinks() {
       if (url.hash === '#main' || !url.hash) { event.preventDefault(); window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }); }
       return;
     }
-    event.preventDefault();
-    html.classList.add('is-leaving');
-    setTimeout(() => { location.href = url.href; }, reduced ? 0 : 380);
+    // Any other page: the browser goes there and mixes the two pages (main.css, "@view-transition").
   });
 
   // Warm up the next page as soon as the pointer shows intent.
@@ -317,6 +321,7 @@ const modules = {
   home: () => import('./home.js'),
   work: () => import('./work.js'),
   film: () => import('./film.js'),
+  about: () => import('./film.js'), // the reel under the bio
   photography: () => import('./photos.js'),
   contact: () => import('./contact.js'),
 };

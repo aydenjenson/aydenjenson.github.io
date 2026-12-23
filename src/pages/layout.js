@@ -67,6 +67,7 @@ ${[16, 32, 48, 192, 512].map((n) => `<link rel="icon" type="image/png" sizes="${
 <link rel="preload" href="/assets/fonts/Gambarino-Regular.woff2" as="font" type="font/woff2" crossorigin>
 ${(page.preload || []).map((p) => `<link rel="preload" href="${esc(p.href)}" as="${p.as}"${p.type ? ` type="${p.type}"` : ''}${p.fetchpriority ? ` fetchpriority="${p.fetchpriority}"` : ''}${p.as === 'font' ? ' crossorigin' : ''}>`)}
 <link rel="stylesheet" href="${ctx.asset('/assets/css/main.css')}">
+<link rel="expect" href="#page-end" blocking="render">
 <script>
   // Runs before first paint: marks that JavaScript is on and whether this is
   // the first page of the visit (the home page plays its intro only then).
@@ -78,6 +79,38 @@ ${(page.preload || []).map((p) => `<link rel="preload" href="${esc(p.href)}" as=
       var m = document.createElement('meta'); m.name = 'robots'; m.content = 'noindex, nofollow';
       document.head.appendChild(m);
     }
+    // From page to page the browser mixes the old page into the new one (main.css,
+    // "@view-transition"). Two things have to be ready before the new page is first
+    // painted: what is on screen is simply there instead of fading in later, and the
+    // picture that was clicked gets the name "film" on both pages, so it travels.
+    // "aj-grow" remembers which picture that was: { from, to } are page addresses.
+    var grown = function () { try { return JSON.parse(sessionStorage.getItem('aj-grow')) || {}; } catch (e) { return {}; } };
+    var path = function (url) { try { return new URL(url).pathname; } catch (e) { return ''; } };
+    var name = function (el) { if (el) { el.style.viewTransitionName = 'film'; el.dataset.named = ''; } return el; };
+    var clear = function () { document.querySelectorAll('[data-named]').forEach(function (el) { el.style.viewTransitionName = ''; delete el.dataset.named; }); };
+    addEventListener('click', function (e) {
+      var a = !e.button && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.target.closest && e.target.closest('a');
+      var picture = a && a.querySelector('[data-grow]');
+      if (!picture) return;
+      clear(); name(picture);
+      try { sessionStorage.setItem('aj-grow', JSON.stringify({ from: location.pathname, to: a.pathname })); } catch (err) {}
+    });
+    addEventListener('pageswap', function (e) {
+      var g = grown(), frame = document.querySelector('[data-film-frame]');
+      if (e.viewTransition && e.activation && frame && g.to === location.pathname && path(e.activation.entry.url) === g.from && frame.getBoundingClientRect().bottom > 120) name(frame);
+    });
+    addEventListener('pagereveal', function (e) {
+      clear();
+      if (!e.viewTransition) return;
+      document.querySelectorAll('[data-reveal]').forEach(function (el) {
+        var box = (el.dataset.reveal === 'clip' && el.parentElement || el).getBoundingClientRect();
+        if (box.top < innerHeight && box.bottom > 0) el.classList.add('is-in', 'is-there');
+      });
+      var g = grown(), from = path(window.navigation && navigation.activation && navigation.activation.from ? navigation.activation.from.url : document.referrer);
+      if (g.to === location.pathname && g.from === from) name(document.querySelector('[data-film-frame]'));
+      else if (g.from === location.pathname && g.to === from) name(document.querySelector('a[href="' + g.to + '"] [data-grow]'));
+      e.viewTransition.finished.finally(clear);
+    });
     // Safety net: if the main script never starts, show everything anyway.
     setTimeout(function () { if (!window.__ajReady) d.classList.remove('js', 'first-visit'); }, 5000);
   })(document.documentElement);
@@ -102,7 +135,7 @@ ${page.head || ''}
 
 <div class="menu" id="menu" data-menu aria-hidden="true">
   <nav class="menu__links" aria-label="Menu">
-    <a class="menu__link" href="/"><span class="menu__label">Home</span></a>
+    <a class="menu__link${page.id === 'home' ? ' is-current' : ''}" href="/"><span class="menu__label">Home</span></a>
     ${NAV.map((item) => html`
     <a class="menu__link${item.id === page.nav ? ' is-current' : ''}" href="${item.href}"><span class="menu__label">${esc(item.label)}</span></a>`)}
   </nav>
@@ -119,10 +152,10 @@ ${page.content}
 ${page.footer === false ? '' : footer(ctx)}
 
 <div class="curtain" aria-hidden="true"></div>
-${page.id === 'home' ? '<div class="intro-line" aria-hidden="true"></div>' : ''}
 
 <script type="module" src="${ctx.asset('/assets/js/main.js')}"></script>
 ${site.analytics?.ga4 ? analytics(site.analytics.ga4) : ''}
+<i id="page-end" hidden></i>
 </body>
 </html>
 `;
@@ -136,24 +169,24 @@ function footer(ctx) {
   <div class="footer__grid">
     <div class="footer__col footer__col--brand">
       <p class="footer__name">${esc(site.name)}</p>
-      <p>${esc(site.role)}<br>${esc(loc.city)}, ${esc(loc.regionName)}</p>
+      <p class="footer__role">${esc(site.role)}<br>${esc(loc.city)}, ${esc(loc.regionName)}</p>
     </div>
-    <nav class="footer__col" aria-label="Footer">
+    <nav class="footer__col footer__col--menu" aria-label="Footer">
       <p class="label">Menu</p>
       <ul>
         ${NAV.map((item) => `<li><a class="hover-blur" href="${item.href}">${chars(item.label)}</a></li>`)}
       </ul>
     </nav>
-    <div class="footer__col">
+    <div class="footer__col footer__col--social">
       <p class="label">Follow</p>
       ${socialLinks(site)}
     </div>
-    <div class="footer__col">
+    <div class="footer__col footer__col--contact">
       <p class="label">Contact</p>
       <ul>
         <li><a class="hover-blur" href="mailto:${esc(site.contact.email)}">${chars(site.contact.email)}</a></li>
         ${site.contact.phone ? `<li><a class="hover-blur" href="tel:${esc(site.contact.phone.replace(/[^+\d]/g, ''))}">${chars(site.contact.phone)}</a></li>` : ''}
-        <li><a class="hover-blur" href="/contact/">${chars('Start a project')}</a></li>
+        <li class="footer__start"><a class="hover-blur" href="/contact/">${chars('Start a project')}</a></li>
       </ul>
     </div>
   </div>

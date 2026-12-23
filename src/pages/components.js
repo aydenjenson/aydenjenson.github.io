@@ -8,6 +8,9 @@ import { SOCIAL_ICONS } from '../lib/icons.js';
  * Ayden does not want any emoji on the site.
  */
 export const ARROW = '<svg class="arrow" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.3 9.7 9.5 2.5M3.9 2.5h5.6v5.6"/></svg>';
+export const ARROW_LEFT = '<svg class="arrow" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M10.2 6H2.2M5.6 2.6 2.2 6l3.4 3.4"/></svg>';
+// A speaker for the film controls. The stylesheet shows the waves while there is sound, and a line through it while there is none.
+export const SPEAKER = '<svg class="speaker" viewBox="0 0 22 18" aria-hidden="true" focusable="false"><path d="M2 6.6v4.8h3.2L10 15.2V2.8L5.2 6.6z"/><path class="speaker__waves" d="M13.2 6.3a3.8 3.8 0 0 1 0 5.4M15.8 3.7a7.5 7.5 0 0 1 0 10.6"/><path class="speaker__line" d="M2.4 1.4 17 16.6"/></svg>';
 export const ARROW_UP = '<svg class="arrow" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M6 10.2V2.2M2.6 5.6 6 2.2l3.4 3.4"/></svg>';
 
 /**
@@ -36,10 +39,16 @@ export function words(text) {
 }
 
 /**
- * A project title for large type. "Name - What it is" keeps its dash on the
- * first line when it wraps, so a line never starts with "- ".
+ * A project title for large type. In "Name - What it is" the name is bright and
+ * the rest is dim (.title-rest). The dash stays on the first line when the title
+ * wraps, so a line never starts with "- ". A title that begins with "Spec Ad" is
+ * bright all the way through: it must always read as a spec ad.
  */
-export const titleText = (text) => esc(text).replace(/ - /g, '&nbsp;- ');
+export function titleText(text) {
+  const cut = String(text).indexOf(' - ');
+  if (cut < 0 || /^spec ad\b/i.test(text)) return esc(text).replace(/ - /g, '&nbsp;- ');
+  return `${esc(text.slice(0, cut))}<span class="title-rest">&nbsp;- ${esc(text.slice(cut + 3))}</span>`;
+}
 
 /**
  * A short line of capitals spread letter by letter across the full width of
@@ -161,9 +170,18 @@ export function gradeSection(ctx, { title, text } = {}) {
 </section>`;
 }
 
-/** Big call-to-action block that closes most pages. */
-export function cta(ctx, { eyebrow = 'Have a project in mind?', label } = {}) {
+/**
+ * The invitation that closes most pages. Large on Home and About; everywhere
+ * else `small: true` makes it one quiet line (Ayden's choice, 2026-12-23).
+ */
+export function cta(ctx, { eyebrow = 'Have a project in mind?', label, small = false } = {}) {
   const text = label || ctx.site.home.cta;
+  if (small) {
+    return html`
+    <section class="cta cta--small" aria-label="Start a project">
+      <a class="cta__line" href="/contact/">${esc(text)}<span aria-hidden="true">${ARROW}</span></a>
+    </section>`;
+  }
   return html`
     <section class="cta" aria-label="Start a project">
       <a class="cta__link" href="/contact/">

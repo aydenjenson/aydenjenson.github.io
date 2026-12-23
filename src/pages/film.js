@@ -1,39 +1,47 @@
-// One page per project: a full-screen player, then details and the next project.
+// One page per project: the film with nothing on top of it, one line of controls
+// under it, then the title, end credits, a few stills and the next film.
 //
 // Two kinds of playback:
 //   "file"    the film is hosted on the site (media/films/<slug>.mp4). It plays
-//             on arrival with the site's own minimal controls.
+//             on arrival, and the line under it is the site's own controls.
 //   "youtube" the film lives on YouTube. The page shows the poster and a play
 //             button; pressing it loads the normal YouTube player. Nothing is
 //             ever drawn on top of the YouTube player (their terms require that).
+//
+// The Video page (assets/js/work.js) fetches this page and shows everything
+// inside [data-film-page] in place, so the list can become the film. Keep that
+// wrapper around the whole page.
 import { esc, html, clock, linkify } from '../lib/html.js';
-import { chars, titleText, projectAttrs, posterImg, loopVideo, cta, ARROW } from './components.js';
+import { chars, titleText, projectAttrs, posterImg, picture, cta, ARROW, ARROW_LEFT, SPEAKER } from './components.js';
 import { breadcrumbLd, videoLd } from '../lib/seo.js';
 import { youtubeWatchUrl } from '../lib/youtube.js';
 
 export function filmPage(ctx, p) {
   const { site } = ctx;
   const i = ctx.projects.indexOf(p);
-  const prev = ctx.projects[(i - 1 + ctx.projects.length) % ctx.projects.length];
   const next = ctx.projects[(i + 1) % ctx.projects.length];
   const mode = p.film ? 'file' : 'youtube';
-  const meta = `${p.kind} / ${p.year}`;
 
-  // Every project shows the same rows in the same order. A row is left out
-  // only when the project has nothing for it (a personal film has no client).
-  // Anything in "credits" (artist, narration, a note) follows at the end.
-  const rows = [
-    ['Type', esc(p.kind)],
-    p.client && ['Client', linkify(p.client)],
-    p.role && ['Role', esc(p.role)],
-    p.camera && ['Camera', esc(p.camera)],
-    ['Year', p.year],
-    p.duration && ['Length', clock(p.duration)],
-    ...(p.credits || []).map((c) => [esc(c.label), linkify(c.value)]),
-  ].filter(Boolean);
+  // End credits: the jobs first, then the people, then the facts about the film.
+  // Ayden's name is left out on purpose (his choice, 2026-12-23): only the jobs
+  // the project already lists are shown. A row is left out when there is nothing
+  // for it, and a "Note" is a sentence of its own under the credits.
+  const people = (p.credits || []).filter((x) => x.label !== 'Note');
+  const notes = (p.credits || []).filter((x) => x.label === 'Note');
+  const groups = [
+    [p.role && ['Role', p.role.split(/,\s*/).map(esc).join('<br>')]],
+    [p.client && ['Client', p.client.split(' | ').map(linkify).join('<br>')], ...people.map((x) => [esc(x.label), linkify(x.value)])],
+    [
+      ['Type', esc(p.kind)],
+      p.camera && ['Camera', esc(p.camera)],
+      ['Year', p.year],
+      p.duration && ['Length', clock(p.duration)],
+    ],
+  ].map((rows) => rows.filter(Boolean)).filter((rows) => rows.length);
 
-  // Ayden does not take on wedding films any more, so those pages don't invite an inquiry.
-  const invite = site.work.categories.find((c) => c.id === p.category)?.inquiries !== false;
+  // Ayden does not take on wedding films any more, so those projects carry
+  // "inquiries": false and their pages don't invite one.
+  const invite = p.inquiries !== false && site.work.categories.find((x) => x.id === p.category)?.inquiries !== false;
 
   const frame = mode === 'file'
     ? html`
@@ -47,84 +55,58 @@ export function filmPage(ctx, p) {
       </button>
       <noscript><a class="film__noscript" href="${youtubeWatchUrl(p.ytId)}">Watch &ldquo;${esc(p.title)}&rdquo; on YouTube</a></noscript>`;
 
-  const controls = mode === 'file'
+  // The words in the line are plain text: film.js changes them (Play / Pause, Full screen / Exit).
+  // Sound is a drawn speaker, with a line through it while the film is silent.
+  const line = mode === 'file'
     ? html`
-        <div class="film__progress" data-film-progress role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-          <span class="film__progress-buffer" data-film-buffer></span>
-          <span class="film__progress-fill" data-film-fill></span>
-        </div>
-        <div class="film__controls">
-          <div class="film__controls-group">
-            <button class="hover-blur" type="button" data-film-toggle>${chars('Pause')}</button>
-            <span class="film__time" data-film-time>0:00 / ${clock(p.duration)}</span>
-          </div>
-          <div class="film__controls-group">
-            <a class="hover-blur" href="#details" data-film-info>${chars('Info')}</a>
-          </div>
-          <div class="film__controls-group">
-            <button class="hover-blur" type="button" data-film-mute>${chars('Sound on')}</button>
-            <button class="hover-blur" type="button" data-film-fs>${chars('Fullscreen')}</button>
-            <a class="hover-blur" href="/work/">${chars('Close')}</a>
-          </div>
-        </div>`
-    : html`
-        <div class="film__controls">
-          <div class="film__controls-group"><a class="hover-blur" href="${prev.url}" rel="prev">${chars('Prev')}</a></div>
-          <div class="film__controls-group">
-            <a class="hover-blur" href="#details" data-film-info>${chars('Info')}</a>
-            <a class="hover-blur" href="/work/">${chars('Close')}</a>
-          </div>
-          <div class="film__controls-group"><a class="hover-blur" href="${next.url}" rel="next">${chars('Next')}</a></div>
-        </div>`;
+      <button type="button" data-film-toggle>Play</button>
+      <span class="film__time" data-film-time><span>0:00</span><span> / ${clock(p.duration)}</span></span>
+      <div class="film__progress" data-film-progress role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="film__progress-mark"></span></div>
+      <button class="film__sound" type="button" data-film-mute aria-label="Turn sound on">${SPEAKER}</button>
+      <button type="button" data-film-fs>Full screen</button>`
+    : '';
 
   const content = html`
+<div class="film-page" data-film-page>
 <article class="film film--${mode} film--${p.orientation}" data-film data-mode="${mode}" style="--ar:${p.ratio}">
   <div class="film__stage" data-film-stage>
-    <div class="film__backdrop" aria-hidden="true"><img src="${esc(p.poster.src)}" alt="" decoding="async"></div>
     <div class="film__frame" data-film-frame>${frame}
     </div>
-
-    <div class="film__ui" data-film-ui>
-      <header class="film__head">
-        <p class="film__kind">${esc(meta)}</p>
-        <h1 class="film__title">${titleText(p.title)}</h1>
-      </header>
-      ${mode === 'file' ? html`
-      <button class="film__sound" type="button" data-film-sound><span class="film__sound-dot" aria-hidden="true"></span>Play with sound</button>
-      <a class="film__nav film__nav--prev hover-blur" href="${prev.url}" rel="prev">${chars('Prev project')}</a>
-      <a class="film__nav film__nav--next hover-blur" href="${next.url}" rel="next">${chars('Next project')}</a>` : ''}
-      <div class="film__bar">${controls}
-      </div>
+    <div class="film__line">
+      <a class="film__back" href="/work/" data-film-close>${ARROW_LEFT}All films</a>${line}
     </div>
   </div>
 
-  <section class="details" id="details" aria-label="About this project">
-    <div class="details__main">
-      <p class="label">${esc(p.categoryLabel)}</p>
-      <h2 class="details__title" data-reveal="rise">${titleText(p.title)}</h2>
-      ${p.description ? `<p class="details__text" data-reveal>${esc(p.description)}</p>` : ''}
-      ${p.ytId || invite ? html`
-      <p class="details__links" data-reveal>
-        ${p.ytId ? `<a class="link-arrow hover-blur" href="${youtubeWatchUrl(p.ytId)}" target="_blank" rel="noopener">${chars('Watch on YouTube')}<span class="link-arrow__icon" aria-hidden="true">${ARROW}</span></a>` : ''}
-        ${invite ? `<a class="link-arrow hover-blur" href="/contact/">${chars('Create something like this')}<span class="link-arrow__icon" aria-hidden="true">${ARROW}</span></a>` : ''}
-      </p>` : ''}
-    </div>
-    <dl class="details__credits" data-reveal>
-      ${rows.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`)}
+  <div class="film__text">
+    <header class="film__intro">
+      <h1 class="film__title">${titleText(p.title)}</h1>
+      ${p.description ? `<p>${esc(p.description)}</p>` : ''}
+    </header>
+    <dl class="credits">
+      ${groups.map((rows) => rows.map(([label, value], n) => `<div${n === 0 ? ' class="credits__first"' : ''}><dt>${label}</dt><dd>${value}</dd></div>`).join(''))}
     </dl>
-  </section>
+    ${notes.map((x) => `<p class="film__note">${linkify(x.value)}</p>`)}
+    ${p.ytId || invite ? html`
+    <p class="film__links">
+      ${p.ytId ? `<a class="link-arrow hover-blur" href="${youtubeWatchUrl(p.ytId)}" target="_blank" rel="noopener">${chars('Watch on YouTube')}<span class="link-arrow__icon" aria-hidden="true">${ARROW}</span></a>` : ''}
+      ${invite ? `<a class="link-arrow hover-blur" href="/contact/">${chars('Create something like this')}<span class="link-arrow__icon" aria-hidden="true">${ARROW}</span></a>` : ''}
+    </p>` : ''}
+    ${p.stills.length ? html`
+    <div class="film__stills film__stills--${p.orientation}">
+      ${p.stills.map((img, n) => picture(img, { alt: `Still ${n + 1} from ${p.title}`, sizes: p.orientation === 'portrait' ? '(min-width: 901px) 24vw, 48vw' : '(min-width: 901px) 48vw, 96vw' }))}
+    </div>` : ''}
 
-  <a class="next next--${next.orientation}" href="${next.url}" ${projectAttrs(next)}>
-    <span class="next__media" aria-hidden="true">
-      ${posterImg(next, { cls: 'next__img' })}
-      ${loopVideo(next, { mode: 'view' })}
-    </span>
-    <span class="next__eyebrow">Next project</span>
-    <span class="next__title">${titleText(next.title)}</span>
-    <span class="next__kind">${esc(next.kind)} / ${next.year}</span>
-  </a>
+    <a class="next" href="${next.url}" ${projectAttrs(next)}>
+      <span class="next__text">
+        <span class="label">Next film</span>
+        <span class="next__title">${titleText(next.title)}</span>
+      </span>
+      <span class="next__media next__media--${next.orientation}" data-grow style="--ar:${next.orientation === 'portrait' ? 0.8 : (next.poster.width / next.poster.height).toFixed(4)}">${posterImg(next, { cls: 'next__img' })}</span>
+    </a>
+  </div>
 </article>
-${cta(ctx)}`;
+${cta(ctx, { small: true })}
+</div>`;
 
   // Search results show roughly 60 characters of title and 155 of description.
   // The description is Ayden's own sentence about the project plus a credit. When

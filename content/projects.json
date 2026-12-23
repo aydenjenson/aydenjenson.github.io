@@ -1,8 +1,23 @@
 {
   "projects": [
     {
+      "slug": "showreel",
+      "title": "2025 Showreel",
+      "kind": "Showreel",
+      "category": "creative",
+      "year": 2025,
+      "youtube": "https://www.youtube.com/watch?v=OS3owj3iHsc",
+      "date": "2026-06-17",
+      "published": "2026-06-17T07:14:25-07:00",
+      "duration": 141,
+      "description": "A short showcase of work leading up to 2025: brand films, commercials, events, and personal projects.",
+      "role": "Cinematographer, Editor, Colorist",
+      "camera": "Fujifilm X-T3"
+    },
+    {
       "slug": "scheels-turkey-hunting",
       "title": "Spec Ad - SCHEELS",
+      "picture": "1920:1012",
       "kind": "Spec Commercial",
       "category": "brand",
       "year": 2025,
@@ -83,6 +98,7 @@
     },
     {
       "slug": "chill-connect",
+      "hidden": true,
       "title": "Chill & Connect - Summer Series",
       "kind": "Social Media Recap",
       "category": "brand",
@@ -111,6 +127,7 @@
     },
     {
       "slug": "allstar-body-art-tournament",
+      "hidden": true,
       "title": "Allstar Nutrition x Body Art Nutrition - Tournament Recap",
       "kind": "Event Recap",
       "category": "brand",
@@ -136,21 +153,6 @@
       "duration": 18,
       "description": "A hype video to promote Allstar Nutrition Ambassador Program team events.",
       "client": "Allstar Nutrition",
-      "role": "Cinematographer, Editor, Colorist",
-      "camera": "Fujifilm X-T3"
-    },
-
-    {
-      "slug": "showreel",
-      "title": "2025 Showreel",
-      "kind": "Showreel",
-      "category": "creative",
-      "year": 2025,
-      "youtube": "https://www.youtube.com/watch?v=OS3owj3iHsc",
-      "date": "2026-06-17",
-      "published": "2026-06-17T07:14:25-07:00",
-      "duration": 141,
-      "description": "A short showcase of work leading up to 2025: brand films, commercials, events, and personal projects.",
       "role": "Cinematographer, Editor, Colorist",
       "camera": "Fujifilm X-T3"
     },
@@ -202,21 +204,41 @@
       "camera": "Fujifilm X-T3"
     },
     {
-      "slug": "bison-in-the-snow",
-      "title": "Bison in the Snow",
-      "kind": "Nature Film",
+      "slug": "justin-veronica-wedding",
+      "title": "Justin + Veronica",
+      "kind": "Wedding Film",
       "category": "creative",
-      "year": 2024,
-      "youtube": "https://www.youtube.com/watch?v=x1HZrO5tWcE",
-      "date": "2024-12-09",
-      "published": "2024-12-09T18:58:55-08:00",
-      "duration": 27,
-      "description": "A cold day out with a long lens, looking for bison in the snow.",
-      "role": "Cinematographer, Editor, Colorist",
+      "inquiries": false,
+      "year": 2025,
+      "youtube": "https://www.youtube.com/watch?v=2oTc3tjxS9w",
+      "date": "2025-08-04",
+      "published": "2025-08-04T22:18:17-07:00",
+      "duration": 177,
+      "description": "A Wes Anderson-inspired concept wedding short film.",
+      "role": "Director, Cinematographer, Editor, Colorist",
       "camera": "Fujifilm X-T3"
     },
     {
+      "slug": "dylan-riley-wedding",
+      "title": "Dylan + Riley",
+      "kind": "Wedding Film",
+      "category": "creative",
+      "inquiries": false,
+      "year": 2024,
+      "youtube": "https://www.youtube.com/watch?v=dFlz4SUGXdE",
+      "date": "2024-11-12",
+      "published": "2024-11-12T11:08:45-08:00",
+      "duration": 316,
+      "description": "Dylan and Riley's wedding in Evergreen, Colorado.",
+      "role": "Cinematographer, Editor, Colorist",
+      "camera": "Fujifilm X-T3, Fujifilm X-H2",
+      "credits": [
+        { "label": "Filmed with", "value": "Jesse Yeakle" }
+      ]
+    },
+    {
       "slug": "the-beauty-of-color-grading",
+      "hidden": true,
       "title": "The Beauty of Color Grading",
       "kind": "Skill Showcase",
       "category": "creative",
@@ -243,6 +265,7 @@
     },
     {
       "slug": "lil-otto-star",
+      "hidden": true,
       "title": "Lil Otto - Star",
       "kind": "Music Video",
       "category": "creative",
@@ -275,12 +298,27 @@
         { "label": "Artist", "value": "Trayaye" }
       ]
     },
-
+    {
+      "slug": "bison-in-the-snow",
+      "title": "Bison in the Snow",
+      "kind": "Nature Film",
+      "category": "creative",
+      "year": 2024,
+      "youtube": "https://www.youtube.com/watch?v=x1HZrO5tWcE",
+      "date": "2024-12-09",
+      "published": "2024-12-09T18:58:55-08:00",
+      "duration": 27,
+      "description": "A cold day out with a long lens, looking for bison in the snow.",
+      "role": "Cinematographer, Editor, Colorist",
+      "camera": "Fujifilm X-T3"
+    },
     {
       "slug": "kylie-arnold-wedding",
+      "hidden": true,
       "title": "Kylie + Arnold",
       "kind": "Wedding Film",
-      "category": "weddings",
+      "category": "creative",
+      "inquiries": false,
       "year": 2026,
       "youtube": "https://www.youtube.com/watch?v=XwHTzNqV0tY",
       "date": "2026-04-13",
@@ -291,41 +329,12 @@
       "camera": "Fujifilm X-T3"
     },
     {
-      "slug": "justin-veronica-wedding",
-      "title": "Justin + Veronica",
-      "kind": "Wedding Film",
-      "category": "weddings",
-      "year": 2025,
-      "youtube": "https://www.youtube.com/watch?v=2oTc3tjxS9w",
-      "date": "2025-08-04",
-      "published": "2025-08-04T22:18:17-07:00",
-      "duration": 177,
-      "description": "A Wes Anderson-inspired concept wedding short film.",
-      "role": "Director, Cinematographer, Editor, Colorist",
-      "camera": "Fujifilm X-T3"
-    },
-    {
-      "slug": "dylan-riley-wedding",
-      "title": "Dylan + Riley",
-      "kind": "Wedding Film",
-      "category": "weddings",
-      "year": 2024,
-      "youtube": "https://www.youtube.com/watch?v=dFlz4SUGXdE",
-      "date": "2024-11-12",
-      "published": "2024-11-12T11:08:45-08:00",
-      "duration": 316,
-      "description": "Dylan and Riley's wedding in Evergreen, Colorado.",
-      "role": "Cinematographer, Editor, Colorist",
-      "camera": "Fujifilm X-T3, Fujifilm X-H2",
-      "credits": [
-        { "label": "Filmed with", "value": "Jesse Yeakle" }
-      ]
-    },
-    {
       "slug": "skylar-devin-wedding",
+      "hidden": true,
       "title": "Skylar + Devin",
       "kind": "Wedding Film",
-      "category": "weddings",
+      "category": "creative",
+      "inquiries": false,
       "year": 2024,
       "youtube": "https://www.youtube.com/watch?v=lCP2WrZEhp4",
       "date": "2024-10-11",
@@ -337,9 +346,11 @@
     },
     {
       "slug": "john-mia-wedding",
+      "hidden": true,
       "title": "John + Mia",
       "kind": "Wedding Film",
-      "category": "weddings",
+      "category": "creative",
+      "inquiries": false,
       "year": 2022,
       "youtube": "https://www.youtube.com/watch?v=-4O4Y_AL3kM",
       "date": "2022-11-02",

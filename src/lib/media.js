@@ -6,10 +6,12 @@
 //   media/loops/<project-slug>-hd.mp4     optional 1080p version for the home hero
 //   media/films/<project-slug>.mp4        full film hosted on the site (optional)
 //   media/posters/<project-slug>.jpg      still frame used before video loads
+//   media/stills/<project-slug>-1-900.webp frames under the credits on a project page
 //   media/photos/<category>/<name>.jpg    photography page (one folder per category)
 //   media/photos/<category>/<name>-800.webp, -1600.webp, -2400.webp
 //                                         optional web sizes made by tools/media.js
 //   media/about/portrait.jpg              about page portrait
+//   media/logos/<name>.svg or .png        brand logos for "Worked With" (about.clientLogos in site.json)
 //   media/grades/<nn>-<project-slug>[-label]-after.webp and -before.webp
 //                                         before/after pairs for the color grading slider on the home page
 import fs from 'node:fs';
@@ -78,6 +80,13 @@ export function scanMedia(root) {
     if (posters[slug]) posters[slug].thumb = url('posters', 'thumbs', f.name);
   }
 
+  // ---- stills under the credits: <slug>-1, <slug>-2, ... ---------------------
+  const stills = {};
+  for (const img of scanImageFolder(path.join(mediaDir, 'stills'), (name) => url('stills', name))) {
+    const slug = img.name.replace(/-\d+$/, '');
+    (stills[slug] = stills[slug] || []).push(img);
+  }
+
   // ---- photos --------------------------------------------------------------
   const photos = [];
   const photoRoot = path.join(mediaDir, 'photos');
@@ -87,10 +96,25 @@ export function scanMedia(root) {
       .map((p) => ({ ...p, category: dir.name, id: `${dir.name}/${p.name}` })));
   }
 
+  // ---- opening -------------------------------------------------------------
+  // The shot behind the home page's opening: wide.mp4, and tall.mp4 for upright screens.
+  const opening = ['wide', 'tall'].every((n) => fs.existsSync(path.join(mediaDir, 'opening', `${n}.mp4`)))
+    ? { wide: url('opening', 'wide.mp4'), tall: url('opening', 'tall.mp4') }
+    : null;
+
   // ---- about ---------------------------------------------------------------
   const about = {};
   for (const img of scanImageFolder(path.join(mediaDir, 'about'), (name) => url('about', name))) {
     about[img.name] = img;
+  }
+
+  // ---- brand logos (About page, "Worked With") --------------------------------
+  const logos = {};
+  for (const f of list(path.join(mediaDir, 'logos'))) {
+    if (!f.isFile() || !/\.(svg|png|webp)$/i.test(f.name)) continue;
+    const file = path.join(mediaDir, 'logos', f.name);
+    const size = /\.svg$/i.test(f.name) ? svgSize(file) : imageSize(file);
+    if (size) logos[f.name] = { src: url('logos', f.name), ...size };
   }
 
   // ---- before/after pairs for the color grading slider -----------------------
@@ -107,7 +131,13 @@ export function scanMedia(root) {
     if (real || standIn) grades.push({ name: base, after, before: real || standIn, simulated: !real });
   }
 
-  return { loops, films, posters, photos, about, grades };
+  return { loops, films, posters, stills, photos, opening, about, logos, grades };
+}
+
+// The proportions of an SVG, from its viewBox.
+function svgSize(file) {
+  const m = fs.readFileSync(file, 'utf8').match(/viewBox="[\d.-]+[\s,]+[\d.-]+[\s,]+([\d.]+)[\s,]+([\d.]+)"/);
+  return m ? { width: Math.round(Number(m[1])), height: Math.round(Number(m[2])) } : null;
 }
 
 /**

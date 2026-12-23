@@ -16,9 +16,13 @@
 //   Keyboard               Arrow Up / Down step one title; Tab brings a focused
 //                          title to the middle.
 //
+// A click on a title turns the list into that film, on the same page: see
+// work-film.js.
+//
 // The position is remembered for the Back button. Markup: src/pages/work.js.
 // Styles: main.css section 7.
 import { $, $$, clamp, reduced, saveData, finePointer, ticker } from './util.js';
+import { initWorkFilm } from './work-film.js';
 
 const DEAD_ZONE = 0.18; // fraction of half the list height around the middle where nothing moves
 const MAX_SPEED = 420; // pixels per second at the very top or bottom of the list
@@ -38,6 +42,7 @@ export default function initWork() {
   let centres = []; // middle of each shown title, measured from the top of the list's content
   let active = null;
   let queued = false;
+  let film = null; // set at the end: the list-becomes-film part
 
   /** Give a layer its pictures (most start without, so the page loads quickly). */
   function pictures(layer) {
@@ -86,6 +91,7 @@ export default function initWork() {
     });
     // Have the neighbours' pictures ready before they are needed.
     [shown[index + 1], shown[index - 1]].forEach((near) => { if (near) pictures(layerOf(near)); });
+    if (film) film.rest(item);
     const d = item.dataset;
     const rows = [['Type', d.kind], ['Client', d.client], ['Year', d.year], ['Length', d.length]].filter(([, value]) => value);
     credits.innerHTML = rows.map(([label, value]) => `<div><dt>${label}</dt><dd>${escapeHtml(value)}</dd></div>`).join('');
@@ -107,13 +113,14 @@ export default function initWork() {
     centres.forEach((c, i) => { if (Math.abs(c - middle) < Math.abs(centres[best] - middle)) best = i; });
     return best;
   };
-  const pick = () => { queued = false; if (shown.length) activate(shown[indexNow()]); };
+  const pick = () => { queued = false; if (shown.length && !(film && film.on())) activate(shown[indexNow()]); };
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(pick); } };
   const goTo = (index, smooth = true) => {
     list.scrollTo({ top: targetOf(index), behavior: smooth && !reduced ? 'smooth' : 'auto' });
   };
   /** Measure again and put the active title back in the middle (after fonts load, the window resizes, ...). */
   function remeasure() {
+    if (root.hidden) return; // a film is showing; the list is measured again when it comes back
     measure();
     const index = shown.indexOf(active);
     if (index >= 0) list.scrollTop = targetOf(index);
@@ -145,7 +152,7 @@ export default function initWork() {
     let stop = null;
     let held = false; // the button is down: the list stays put, so press and release land on the same title
     const drift = (time, dt) => {
-      if (held || pointerY === null) return;
+      if (held || pointerY === null || (film && film.on())) return;
       const rect = list.getBoundingClientRect();
       const v = clamp((pointerY - (rect.top + rect.height / 2)) / (rect.height / 2), -1, 1);
       const away = Math.abs(v);
@@ -188,6 +195,7 @@ export default function initWork() {
   // Keyboard. Tab brings the focused title to the middle; Arrow Up / Down step
   // one title at a time while the section is on screen.
   list.addEventListener('focusin', (event) => {
+    if (film && film.on()) return;
     // A mouse press focuses the link too; moving the list then would lose the click.
     if (!event.target.matches(':focus-visible')) return;
     const item = event.target.closest('.work__item');
@@ -221,6 +229,19 @@ export default function initWork() {
   } catch (e) { /* storage blocked */ }
   list.scrollTop = targetOf(Math.max(0, start));
   pick();
+  root.classList.add('is-set');
+
+  film = initWorkFilm({
+    root, list, items, layerOf, pictures, activate,
+    /** The list is on screen again: put this title in the middle of it. */
+    restore(item) {
+      active = null;
+      activate(item);
+      measure();
+      list.scrollTop = targetOf(shown.indexOf(item));
+    },
+  });
+  film.rest(active);
 
   let width = window.innerWidth;
   let height = window.innerHeight;

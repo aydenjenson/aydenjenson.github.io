@@ -17,18 +17,17 @@ export function contactPage(ctx) {
     <p class="page-lead" data-reveal>${esc(site.contactPage.lead)}</p>
   </header>
 
-  <div class="contact__grid">
     <form class="form" data-form method="post" action="https://api.web3forms.com/submit" data-email="${esc(site.contact.email)}"${key ? '' : ' data-fallback="mailto"'} novalidate>
       <input type="hidden" name="access_key" value="${esc(key)}">
       <input type="hidden" name="subject" value="New project inquiry from aydenjenson.com">
       <input type="hidden" name="from_name" value="${esc(site.name)} website">
       <input class="form__trap" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
 
-      <div class="field" data-reveal>
+      <div class="field field--half" data-reveal>
         <label for="f-name">Your name</label>
         <input id="f-name" name="name" type="text" autocomplete="name" required>
       </div>
-      <div class="field" data-reveal>
+      <div class="field field--half" data-reveal>
         <label for="f-email">Email</label>
         <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required>
       </div>
@@ -54,26 +53,25 @@ export function contactPage(ctx) {
     </form>
 
     <aside class="contact__side">
-      <div data-reveal>
+      <div class="contact__repeat">
         <p class="label">Email</p>
         <p><a class="contact__email hover-blur" href="mailto:${esc(site.contact.email)}">${chars(site.contact.email)}</a></p>
       </div>
       ${site.contact.phone ? html`
-      <div data-reveal>
+      <div>
         <p class="label">Phone</p>
         <p><a class="hover-blur" href="tel:${esc(site.contact.phone.replace(/[^+\d]/g, ''))}">${chars(site.contact.phone)}</a></p>
       </div>` : ''}
-      <div data-reveal>
+      <div class="contact__repeat">
         <p class="label">Social</p>
         ${socialLinks(site)}
       </div>
-      <div data-reveal>
+      <div>
         <p class="label">Based in</p>
         <p>${esc(loc.city)}, ${esc(loc.regionName)}<br><span class="muted">Open to travel</span></p>
       </div>
-      ${site.contact.responseTime ? `<p class="muted" data-reveal>${esc(site.contact.responseTime)}</p>` : ''}
+      ${site.contact.responseTime ? `<p class="muted">${esc(site.contact.responseTime)}</p>` : ''}
     </aside>
-  </div>
 </section>`;
 
   return {

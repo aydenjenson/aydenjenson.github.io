@@ -72,7 +72,7 @@ export function servicesPage(ctx) {
     <p class="areas__text" data-reveal>${esc(s.areasText)}</p>
   </section>
 </section>
-${cta(ctx, { eyebrow: `Video production in ${loc.city}, ${loc.region}` })}`;
+${cta(ctx, { small: true })}`;
 
   return {
     path: '/services/',

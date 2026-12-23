@@ -12,8 +12,8 @@ import { businessLd, personLd, websiteLd } from '../lib/seo.js';
 // The hero is a grid of 3 columns x 2 rows; each cell holds one title.
 const HERO_TITLES = 6;
 
-// Column placement of the "selected work" cards (a loose, staggered grid).
-const CARD_LAYOUT = ['a', 'b', 'c', 'd', 'e', 'f'];
+// "Selected work" shows up to six films, two to a row.
+const CARDS = 6;
 
 /** Image shown for a project before its loop plays: the loop's first frame, else its poster. */
 const still = (p) => p.loop?.still || p.poster.src;
@@ -27,14 +27,16 @@ export function homePage(ctx) {
   const heroProjects = (chosen.length ? chosen : ctx.featured).slice(0, HERO_TITLES);
   const reel = ctx.projects.find((p) => p.slug === site.home.reelProject) || heroProjects[0];
   // The "Selected work" cards further down are the projects marked "featured": true.
-  const cards = ctx.featured.slice(0, CARD_LAYOUT.length);
-  const stills = pickStills(ctx.photos, 10);
+  const cards = ctx.featured.slice(0, CARDS);
+  // home.photoStrip lists the photos in the strip, in order. Without it the first ten are used.
+  const strip = (site.home.photoStrip || []).map((id) => ctx.photos.find((p) => p.id === id)).filter(Boolean);
+  const stills = strip.length ? strip : ctx.photos.slice(0, 10);
   const portrait = ctx.media.about.portrait;
 
   const hero = html`
 <section class="hero" data-hero aria-label="Featured work">
   <div class="hero__media" aria-hidden="true">
-    <div class="hero__reel" data-hero-reel data-loop="${esc(reel.loop?.sd || '')}" data-loop-hd="${esc(reel.loop?.hd || '')}">
+    <div class="hero__reel" data-hero-reel data-loop="${esc(reel.loop?.sd || '')}" data-loop-hd="${esc(reel.loop?.hd || '')}"${ctx.media.opening ? ` data-opening="${esc(ctx.media.opening.wide)}" data-opening-tall="${esc(ctx.media.opening.tall)}"` : ''}>
       <img class="hero__img" src="${esc(still(reel))}" alt="" fetchpriority="high" decoding="async">
     </div>
     ${heroProjects.map((p) => html`
@@ -71,41 +73,35 @@ export function homePage(ctx) {
   </div>
 </section>`;
 
-  // The tagline is printed as two halves (split by word count), so a phone can
-  // stack them as two lines of equal width. Each word is its own span because
-  // the words light up one after another as the page scrolls (home.js).
-  // --ems is roughly how wide the whole line is, in ems, in the heading serif
-  // (Gambarino: about 0.45 of an em per character, measured on "Create content
-  // WORTH watching."; a different serif needs a different number). main.css
-  // uses it to size the line to the width of the page before the script fits
-  // it exactly.
-  const taglineWords = String(site.home.statement || '').split(/\s+/).filter(Boolean);
-  const taglineCut = Math.ceil(taglineWords.length / 2);
-  const taglineEms = Math.max(4, taglineWords.join(' ').length * 0.45).toFixed(2);
-  const taglineLine = (list, start) => `<span class="statement__line">${list.map((w, i) => `<span class="word" style="--i:${start + i}">${esc(w)}</span>`).join(' ')}</span>`;
+  // The tagline is one line. Each word is its own span because they arrive one after
+  // another, once per visit, with "worth" last and in bold (home.js and main.css).
   const statement = html`
 <section class="statement" id="intro" data-statement aria-label="Introduction">
-  <p class="statement__text" data-words style="--ems:${taglineEms}">${[taglineLine(taglineWords.slice(0, taglineCut), 0), taglineLine(taglineWords.slice(taglineCut), taglineCut)].join(' ')}</p>
+  <p class="statement__text">${String(site.home.statement || '').split(/\s+/).filter(Boolean).map((w) => `<span class="word${/^worth$/i.test(w) ? ' word--late' : ''}">${esc(w)}</span>`).join(' ')}</p>
 </section>`;
 
+  // Even rows: two films at a time, each row one height (main.css, "Selected Work").
+  const rows = [];
+  for (let i = 0; i < cards.length; i += 2) rows.push(cards.slice(i, i + 2));
   const selected = html`
 <section class="selected" aria-labelledby="selected-title">
   ${sectionHead({ title: site.home.workHeading, id: 'selected-title', link: { href: '/work/', label: 'All work' } })}
-  <div class="selected__grid">
-    ${cards.map((p, i) => html`
-    <article class="card card--${CARD_LAYOUT[i]}" data-parallax="${[0.05, -0.04, 0.03, -0.05, 0.04, -0.03][i]}">
+  <div class="selected__rows">
+    ${rows.map((row) => html`
+    <div class="selected__row">
+    ${row.map((p) => html`
+    <article class="card card--${p.orientation}" style="--r:${(p.poster.width / p.poster.height).toFixed(4)}">
       <a class="card__link" href="${p.url}" ${projectAttrs(p)}>
-        <div class="card__media" data-reveal="clip">
+        <div class="card__media" data-light data-grow>
           ${posterImg(p, { cls: 'card__img' })}
           ${loopVideo(p, { mode: 'view' })}
           <span class="brackets" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         </div>
-        <div class="card__meta">
-          <h3 class="card__title">${titleText(p.title)}</h3>
-          <p class="card__kind">${esc(p.kind)}<span aria-hidden="true"> / </span>${p.year}</p>
-        </div>
+        <h3 class="card__title">${titleText(p.title)}</h3>
+        <p class="card__kind">${esc(p.kind)} | ${p.year}</p>
       </a>
     </article>`)}
+    </div>`)}
   </div>
 </section>`;
 
@@ -177,19 +173,4 @@ export function homePage(ctx) {
     jsonld: [websiteLd(ctx), businessLd(ctx), personLd(ctx)],
     content: [hero, statement, selected, grade, services, stillsSection, about, cta(ctx)].join('\n'),
   };
-}
-
-/** Take photos round-robin from each category so the strip shows a mix. */
-function pickStills(photos, max) {
-  const byCat = new Map();
-  for (const p of photos) {
-    if (!byCat.has(p.category)) byCat.set(p.category, []);
-    byCat.get(p.category).push(p);
-  }
-  const lists = [...byCat.values()];
-  const out = [];
-  for (let i = 0; out.length < max && lists.some((l) => l[i]); i += 1) {
-    for (const l of lists) if (l[i] && out.length < max) out.push(l[i]);
-  }
-  return out;
 }

@@ -1,0 +1,45 @@
+/* Effects on trial (see lab/tryouts.js). Preview only. */
+
+/* Opening: the reel starts flat, gray and out of focus, the way ungraded footage
+   looks, then pulls into focus while the color comes in and the name appears. */
+.js.try-open .curtain { transition-duration: 0.3s; }
+.js.try-open .hero__reel { filter: grayscale(0.92) contrast(0.62) brightness(1.25) blur(18px); }
+.js.try-open.is-ready .hero__reel { animation: try-grade 1.7s cubic-bezier(0.45, 0, 0.2, 1) both; }
+@keyframes try-grade {
+  0% { filter: grayscale(0.92) contrast(0.62) brightness(1.25) blur(18px); }
+  55% { filter: grayscale(0.7) contrast(0.72) brightness(1.15) blur(2px); }
+  100% { filter: grayscale(0) contrast(1) brightness(1) blur(0); }
+}
+.js.try-open .hero__name .ch { opacity: 0; filter: blur(12px); }
+.js.try-open.is-ready .hero__name .ch { animation: try-letter 0.9s ease-out calc(0.1s + var(--i) * 0.055s) both; }
+@keyframes try-letter { to { opacity: 1; filter: blur(0); } }
+/* Done: nothing is left on the reel, so its own effects work as before */
+.js.try-open.try-done .hero__reel { filter: none; animation: none; }
+.js.try-open.try-done .hero__name .ch { opacity: 1; filter: none; animation: none; }
+
+/* Photos: each one comes up like a print in developer, faint and brown first,
+   then the shadows, then full color. */
+.js.try-develop .photo { background: #2a231c; }
+.js.try-develop .photo img { clip-path: none; transform: none; opacity: 0; filter: sepia(1) contrast(0.3) brightness(0.75) blur(3px); }
+.js.try-develop .photo.is-in img { opacity: 1; filter: none; animation: try-develop 2.4s ease-out both; }
+@keyframes try-develop {
+  0% { opacity: 0; filter: sepia(1) contrast(0.3) brightness(0.75) blur(3px); }
+  35% { opacity: 0.8; filter: sepia(0.9) contrast(0.5) brightness(0.8) blur(1px); }
+  70% { opacity: 1; filter: sepia(0.5) contrast(0.85) brightness(0.92) blur(0); }
+  100% { opacity: 1; filter: sepia(0) contrast(1) brightness(1) blur(0); }
+}
+
+/* The switch bar */
+.try {
+  position: fixed; left: 50%; bottom: calc(64px + env(safe-area-inset-bottom)); z-index: 99; translate: -50% 0;
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 12px;
+  width: max-content; max-width: calc(100vw - 16px); padding: 8px 12px;
+  background: var(--fg); color: var(--bg); border-radius: 8px; font-size: 13px; font-weight: 500;
+}
+.try__group { display: flex; align-items: center; gap: 4px; }
+.try__group span { margin-right: 4px; }
+.try button { min-height: 36px; padding: 0 10px; border: 1px solid rgba(13, 10, 8, 0.3); border-radius: 6px; }
+.try button[aria-pressed='true'] { background: var(--bg); color: var(--fg); }
+.try.is-hidden > * { display: none; }
+.try.is-hidden > [data-try-hide] { display: block; }
+.try.is-hidden { left: auto; right: 8px; translate: none; padding: 4px; }

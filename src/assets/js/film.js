@@ -1,25 +1,48 @@
 // Project page player.
-//   data-mode="file"     a film hosted on the site: plays on arrival (muted),
-//                        with the site's own controls that fade while it plays.
+//   data-mode="file"     a film hosted on the site: plays on arrival (muted).
+//                        The site's own controls are the line under the film;
+//                        nothing sits on the picture.
 //   data-mode="youtube"  poster + play button; pressing it loads the standard
 //                        YouTube player. We never draw anything over that player.
-import { $, clamp, clock, setChars, ticker } from './util.js';
+//
+// The Video page also uses this when a title in the list becomes the film
+// (work.js): setupFilm() returns a function that switches everything off again.
+import { $, clamp, clock, reduced, ticker } from './util.js';
 
 export default function initFilm() {
   const root = $('[data-film]');
   if (!root) return;
-  if (root.dataset.mode === 'youtube') initYouTube(root);
-  else initFile(root);
+  setupFilm(root);
+  // Close goes back to the page the picture grew out of (a card on the home page), else to the list.
+  const close = $('[data-film-close]', root);
+  if (close) {
+    close.addEventListener('click', (event) => {
+      if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      let grown = null;
+      try { grown = JSON.parse(sessionStorage.getItem('aj-grow')); } catch { /* storage blocked */ }
+      const from = document.referrer ? new URL(document.referrer) : null;
+      if (!grown || !from || from.origin !== location.origin || grown.to !== location.pathname || from.pathname !== grown.from || /^\/work\/./.test(grown.from)) return;
+      event.preventDefault();
+      history.back();
+    });
+  }
+}
+
+/** Wire up one film. `play: false` leaves starting it to the caller. */
+export function setupFilm(root, { play = true } = {}) {
+  return root.dataset.mode === 'youtube' ? setupYouTube(root) : setupFile(root, play);
 }
 
 /* ----------------------------------------------------------------- YouTube ---- */
 
-function initYouTube(root) {
+function setupYouTube(root) {
   const button = $('[data-film-play]', root);
   const holder = $('[data-film-embed]', root);
-  if (!button || !holder) return;
+  if (!button || !holder) return () => {};
 
   button.addEventListener('click', () => {
+    // Anything of ours on the picture goes first, so nothing is ever over the player.
+    root.dispatchEvent(new CustomEvent('film:youtube'));
     const iframe = document.createElement('iframe');
     iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(holder.dataset.yt)}?autoplay=1&rel=0&playsinline=1`;
     iframe.title = holder.dataset.title || 'Video';
@@ -30,23 +53,25 @@ function initYouTube(root) {
     root.classList.add('is-started');
     iframe.focus();
   }, { once: true });
+  return () => holder.replaceChildren();
 }
 
 /* ------------------------------------------------------------- hosted film ---- */
 
-function initFile(root) {
+function setupFile(root, play) {
   const stage = $('[data-film-stage]', root);
+  const frame = $('[data-film-frame]', root);
   const video = $('[data-film-video]', root);
-  if (!stage || !video) return;
+  if (!stage || !video) return () => {};
+
+  const off = new AbortController();
+  const on = (target, type, fn, options) => target.addEventListener(type, fn, { ...options, signal: off.signal });
 
   const toggleBtn = $('[data-film-toggle]', root);
   const muteBtn = $('[data-film-mute]', root);
   const fsBtn = $('[data-film-fs]', root);
-  const soundBtn = $('[data-film-sound]', root);
-  const timeEl = $('[data-film-time]', root);
+  const timeEl = $('[data-film-time] span', root);
   const progress = $('[data-film-progress]', root);
-  const fill = $('[data-film-fill]', root);
-  const buffer = $('[data-film-buffer]', root);
 
   // Our controls take over from the browser's.
   video.controls = false;
@@ -57,131 +82,115 @@ function initFile(root) {
   let idleTimer;
   let hadSound = false;
   let pausedByScroll = false;
+  const isFull = () => document.fullscreenElement === stage;
 
-  const label = (el, text) => {
-    if (!el || el.dataset.label === text) return;
-    el.dataset.label = text;
-    setChars(el, text);
-  };
-  // The "Play with sound" prompt steps aside after a while; the bar keeps a Sound button.
-  setTimeout(() => root.classList.add('hint-off'), 9000);
-
+  const label = (el, text) => { if (el && el.textContent !== text) el.textContent = text; };
   function render() {
     label(toggleBtn, video.paused ? 'Play' : 'Pause');
-    label(muteBtn, video.muted ? 'Sound on' : 'Mute');
-    label(fsBtn, document.fullscreenElement ? 'Exit' : 'Fullscreen');
-    root.classList.toggle('is-playing', !video.paused);
-    root.classList.toggle('has-sound', !video.muted || hadSound);
+    if (muteBtn) {
+      muteBtn.classList.toggle('is-on', !video.muted);
+      muteBtn.setAttribute('aria-label', video.muted ? 'Turn sound on' : 'Turn sound off');
+    }
+    label(fsBtn, isFull() ? 'Exit' : 'Full screen');
     if (video.paused) wake();
   }
 
-  /** Controls (and the site menu) fade while the film plays untouched. */
-  function setIdle(idle) {
-    root.classList.toggle('is-idle', idle);
-    document.documentElement.classList.toggle('film-idle', idle && window.scrollY < 40);
-  }
-
-  /** Show the controls, then let them fade again after a pause in movement. */
+  /** Full screen only: the line lies over the film there, so it fades while nothing moves. */
   function wake() {
-    setIdle(false);
+    root.classList.remove('is-idle');
     clearTimeout(idleTimer);
-    if (!video.paused) idleTimer = setTimeout(() => setIdle(true), 2600);
-  }
-  window.addEventListener('scroll', () => document.documentElement.classList.remove('film-idle'), { passive: true });
-
-  function withSound() {
-    hadSound = true;
-    video.muted = false;
-    video.currentTime = 0;
-    video.play().catch(() => {});
-    render();
+    if (isFull() && !video.paused) idleTimer = setTimeout(() => root.classList.add('is-idle'), 2600);
   }
 
   function togglePlay() {
     if (video.paused) video.play().catch(() => {});
     else video.pause();
   }
-
+  function toggleSound() {
+    video.muted = !video.muted;
+    if (!video.muted) hadSound = true;
+  }
   function toggleFullscreen() {
     if (document.fullscreenElement) document.exitFullscreen();
     else if (stage.requestFullscreen) stage.requestFullscreen().catch(() => {});
     else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen(); // iPhone
   }
 
-  toggleBtn && toggleBtn.addEventListener('click', togglePlay);
-  muteBtn && muteBtn.addEventListener('click', () => { video.muted = !video.muted; if (!video.muted) hadSound = true; render(); });
-  fsBtn && fsBtn.addEventListener('click', toggleFullscreen);
-  soundBtn && soundBtn.addEventListener('click', withSound);
+  if (toggleBtn) on(toggleBtn, 'click', togglePlay);
+  if (muteBtn) on(muteBtn, 'click', toggleSound);
+  if (fsBtn) on(fsBtn, 'click', toggleFullscreen);
 
-  // Clicking the picture: first click turns the sound on, later clicks pause / play.
-  video.addEventListener('click', () => { if (!hadSound && video.muted) withSound(); else togglePlay(); });
-
-  ['play', 'pause', 'volumechange'].forEach((type) => video.addEventListener(type, render));
-  document.addEventListener('fullscreenchange', render);
-
-  ['pointermove', 'pointerdown', 'keydown', 'touchstart'].forEach((type) => {
-    stage.addEventListener(type, wake, { passive: true });
+  // Clicking the picture: the first click starts it over with sound, later clicks pause and play.
+  on(frame, 'click', () => {
+    if (hadSound || !video.muted) { togglePlay(); return; }
+    toggleSound();
+    video.currentTime = 0;
+    video.play().catch(() => {});
   });
-  stage.addEventListener('pointerleave', () => { if (!video.paused) root.classList.add('is-idle'); });
-  document.addEventListener('pointermove', (event) => { if (event.clientY < 70) document.documentElement.classList.remove('film-idle'); }, { passive: true });
 
-  /* Progress bar: click or drag to seek, arrow keys when focused */
+  ['play', 'pause', 'volumechange'].forEach((type) => on(video, type, render));
+  on(document, 'fullscreenchange', () => { render(); wake(); });
+  ['pointermove', 'pointerdown', 'keydown', 'touchstart'].forEach((type) => on(stage, type, wake, { passive: true }));
+
+  /* Progress line: click or drag to seek, arrow keys when focused */
+  const nudge = (by) => { video.currentTime = clamp(video.currentTime + by, 0, video.duration || 0); };
   if (progress) {
     const seekTo = (clientX) => {
       const rect = progress.getBoundingClientRect();
-      const ratio = clamp((clientX - rect.left) / rect.width, 0, 1);
-      if (video.duration) video.currentTime = ratio * video.duration;
+      if (video.duration && rect.width) video.currentTime = clamp((clientX - rect.left) / rect.width, 0, 1) * video.duration;
     };
     let dragging = false;
-    progress.addEventListener('pointerdown', (event) => { dragging = true; progress.setPointerCapture(event.pointerId); seekTo(event.clientX); });
-    progress.addEventListener('pointermove', (event) => { if (dragging) seekTo(event.clientX); });
-    progress.addEventListener('pointerup', () => { dragging = false; });
-    progress.addEventListener('pointercancel', () => { dragging = false; });
-    progress.addEventListener('keydown', (event) => {
-      if (event.key === 'ArrowRight') { video.currentTime = Math.min(video.duration || 0, video.currentTime + 5); event.stopPropagation(); }
-      if (event.key === 'ArrowLeft') { video.currentTime = Math.max(0, video.currentTime - 5); event.stopPropagation(); }
+    on(progress, 'pointerdown', (event) => {
+      dragging = true;
+      try { progress.setPointerCapture(event.pointerId); } catch { /* the pointer is already gone */ }
+      seekTo(event.clientX);
     });
+    on(progress, 'pointermove', (event) => { if (dragging) seekTo(event.clientX); });
+    ['pointerup', 'pointercancel'].forEach((type) => on(progress, type, () => { dragging = false; }));
   }
 
-  ticker.add(() => {
+  const stopTicker = ticker.add(() => {
     const duration = video.duration || 0;
     const ratio = duration ? video.currentTime / duration : 0;
-    if (fill) fill.style.setProperty('--p', ratio.toFixed(4));
-    if (buffer && duration && video.buffered.length) {
-      buffer.style.setProperty('--b', (video.buffered.end(video.buffered.length - 1) / duration).toFixed(3));
-    }
-    if (timeEl && duration) {
-      const text = `${clock(video.currentTime)} / ${clock(duration)}`;
-      if (timeEl.textContent !== text) timeEl.textContent = text;
-    }
-    if (progress) progress.setAttribute('aria-valuenow', String(Math.round(ratio * 100)));
+    if (timeEl) label(timeEl, clock(video.currentTime));
+    if (!progress) return;
+    progress.style.setProperty('--p', ratio.toFixed(4));
+    const percent = String(Math.round(ratio * 100));
+    if (progress.getAttribute('aria-valuenow') !== percent) progress.setAttribute('aria-valuenow', percent);
   });
 
   /* Keyboard: space/K play, M mute, F fullscreen, arrows seek */
-  document.addEventListener('keydown', (event) => {
-    if (event.target.closest('input, textarea, select, [contenteditable]') || event.metaKey || event.ctrlKey || event.altKey) return;
-    const inStage = stage.getBoundingClientRect().bottom > window.innerHeight * 0.4;
-    if (!inStage) return;
+  on(document, 'keydown', (event) => {
+    if (event.target.closest?.('input, textarea, select, [contenteditable]') || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (stage.getBoundingClientRect().bottom < window.innerHeight * 0.4) return;
     const key = event.key.toLowerCase();
-    if (key === ' ' || key === 'k') { if (event.target.closest('button, a')) return; event.preventDefault(); togglePlay(); }
-    else if (key === 'm') { video.muted = !video.muted; if (!video.muted) hadSound = true; render(); }
+    if (key === ' ' || key === 'k') { if (event.target.closest?.('button, a')) return; event.preventDefault(); togglePlay(); }
+    else if (key === 'm') toggleSound();
     else if (key === 'f') toggleFullscreen();
-    else if (key === 'arrowright') video.currentTime = Math.min(video.duration || 0, video.currentTime + 5);
-    else if (key === 'arrowleft') video.currentTime = Math.max(0, video.currentTime - 5);
+    else if (key === 'arrowright') nudge(5);
+    else if (key === 'arrowleft') nudge(-5);
     else return;
     wake();
   });
 
-  /* Scrolled down to the details: pause a film that has sound, resume on return */
+  /* Scrolled down to the credits: pause a film that has sound, resume on return */
+  let watcher = null;
   if ('IntersectionObserver' in window) {
-    new IntersectionObserver(([entry]) => {
+    watcher = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting && !video.paused && !video.muted) { video.pause(); pausedByScroll = true; }
       else if (entry.isIntersecting && pausedByScroll) { pausedByScroll = false; video.play().catch(() => {}); }
-    }, { threshold: 0.3 }).observe(stage);
+    }, { threshold: 0.3 });
+    watcher.observe(stage);
   }
 
-  root.classList.add('is-started');
-  video.play().catch(() => {}).finally(render);
+  if (play && !reduced) video.play().catch(() => {}).finally(render);
   render();
-  wake();
+
+  return () => {
+    off.abort();
+    stopTicker();
+    clearTimeout(idleTimer);
+    if (watcher) watcher.disconnect();
+    video.pause();
+  };
 }

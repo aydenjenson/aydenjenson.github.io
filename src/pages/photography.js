@@ -25,23 +25,22 @@ export function photographyPage(ctx) {
   ${photos.length ? html`
   <div class="photos__grid" data-photos-grid>
     ${photos.map((img, i) => html`
-    <a class="photo" href="${esc(img.full.src)}" data-photo data-category="${esc(img.category)}" data-label="${esc(img.categoryLabel)}" data-w="${img.full.width}" data-h="${img.full.height}" style="--ar:${(img.width / img.height).toFixed(4)}" aria-label="Open photo ${i + 1}: ${esc(img.alt)}">
-      ${picture(img, { alt: img.alt, sizes: '(min-width: 1100px) 32vw, (min-width: 640px) 48vw, 96vw', lazy: i > 2 })}
+    <a class="photo" href="${esc(img.full.src)}" data-photo data-category="${esc(img.category)}" data-group="${img.group}" data-label="${esc(img.categoryLabel)}" data-w="${img.full.width}" data-h="${img.full.height}" style="--ar:${(img.width / img.height).toFixed(4)}" aria-label="Open photo ${i + 1}: ${esc(img.alt)}">
+      ${picture(img, { alt: img.alt, sizes: `(min-width: 1100px) 32vw, (min-width: 640px) 48vw, ${img.width > img.height ? '96vw' : '48vw'}`, lazy: i > 2 })}
       <span class="photo__meta" aria-hidden="true"><span>${esc(img.categoryLabel)}</span></span>
     </a>`)}
   </div>` : html`<p class="photos__empty">Photos are on the way.</p>`}
 </section>
 
 <div class="lightbox" data-lightbox role="dialog" aria-modal="true" aria-label="Photo viewer" aria-hidden="true" hidden>
+  <div class="lightbox__dark" data-lb-dark></div>
+  <img class="lightbox__img" data-lb-img alt="">
   <button class="lightbox__btn lightbox__close hover-blur" type="button" data-lb-close>Close</button>
   <button class="lightbox__btn lightbox__prev hover-blur" type="button" data-lb-prev aria-label="Previous photo">Prev</button>
-  <figure class="lightbox__fig">
-    <img data-lb-img alt="">
-    <figcaption><span data-lb-count></span><span data-lb-caption></span></figcaption>
-  </figure>
+  <p class="lightbox__caption"><span data-lb-count></span><span data-lb-caption></span></p>
   <button class="lightbox__btn lightbox__next hover-blur" type="button" data-lb-next aria-label="Next photo">Next</button>
 </div>
-${cta(ctx, { eyebrow: 'Need photos for your brand?' })}`;
+${cta(ctx, { small: true })}`;
 
   return {
     path: '/photography/',

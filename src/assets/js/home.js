@@ -13,15 +13,20 @@
 //    The CSS in main.css (section 6) does the moving; this file only adds and
 //    removes the classes is-left / is-right / is-hovered / is-active.
 // 2. A soft blur spot trails the pointer while it is over the name.
-// 3. The statement lights up word by word as you scroll.
-// 4. The stills strip slides sideways as the page scrolls.
+// 3. The opening: on the first page of a visit one held shot plays behind the name,
+//    then cuts to the reel.
+// 4. The tagline arrives once per visit, with the word "worth" last.
+// 5. The Selected Work films come up out of the dark as they are scrolled in.
+// 6. The stills strip slides sideways as the page scrolls.
 import { $, $$, lerp, clamp, reduced, saveData, ticker } from './util.js';
 
 const T = 700; // milliseconds; keep in step with --hero-t in main.css
+const HOLD = 4000; // how long the opening's shot runs before the cut to the reel
 
 export default function initHome() {
   initHero();
   initStatement();
+  initLight();
   initStills();
 }
 
@@ -53,7 +58,7 @@ function initHero() {
 
   /** The layer's <video>, created the first time it is needed. */
   function videoOf(layer, create = true) {
-    let video = $('video', layer);
+    let video = $('video:not(.hero__opening)', layer);
     if (video || !create) return video;
     const src = (window.innerWidth >= 1100 && layer.dataset.loopHd) || layer.dataset.loop || layer.dataset.loopHd;
     if (!src || reduced || saveData) return null;
@@ -258,7 +263,54 @@ function initHero() {
 
   /* ---- start, and rest when the hero is off screen ---- */
 
-  play(reel);
+  /**
+   * The opening (Ayden's pick, 2026-12-23): one shot that holds, then a cut to the
+   * reel. main.js waits for the "aj-opening" event before it lifts the black, so the
+   * shot is never missing. If it cannot play (an iPhone in Low Power Mode, a very
+   * slow connection) the reel is there instead.
+   */
+  function playOpening() {
+    const tall = window.innerHeight > window.innerWidth;
+    const shot = document.createElement('video');
+    const lift = () => window.dispatchEvent(new Event('aj-opening'));
+    let over = false;
+    const end = () => { over = true; shot.remove(); };
+    const giveUp = () => { if (over) return; end(); play(activeLayer); lift(); };
+    const late = setTimeout(giveUp, 3000);
+    shot.className = 'hero__opening';
+    shot.muted = true;
+    shot.playsInline = true;
+    shot.setAttribute('muted', '');
+    shot.setAttribute('playsinline', '');
+    shot.preload = 'auto';
+    shot.src = tall ? reel.dataset.openingTall : reel.dataset.opening;
+    shot.addEventListener('error', giveUp, { once: true });
+    shot.addEventListener('playing', () => {
+      if (over) return;
+      clearTimeout(late);
+      lift();
+      // The reel is fetched meanwhile. It starts from its first frame under the shot,
+      // which is taken away once the reel is really moving.
+      const video = videoOf(reel);
+      setTimeout(() => {
+        if (!video || !inView || activeLayer !== reel) { end(); play(activeLayer); return; }
+        if (!video.paused) { end(); return; } // already moving: the name was clicked
+        video.addEventListener('playing', end, { once: true });
+        play(reel);
+        setTimeout(end, 4000);
+      }, HOLD);
+    }, { once: true });
+    reel.append(shot);
+    // It starts while the screen is still black, a second after the name begins.
+    setTimeout(() => { if (!over) shot.play().catch(giveUp); }, 900);
+  }
+
+  const first = document.documentElement.classList.contains('first-visit');
+  if (first && reel.dataset.opening && !reduced && !saveData) playOpening();
+  else {
+    play(reel);
+    window.dispatchEvent(new Event('aj-opening'));
+  }
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(([entry]) => {
       inView = entry.isIntersecting;
@@ -295,65 +347,53 @@ function initHero() {
 
 function initStatement() {
   const section = $('[data-statement]');
-  const text = section && $('[data-words]', section);
-  if (!text) return;
-  const words = $$('.word', text);
+  if (!section) return;
+  const KEY = 'aj-line';
+  let seen = false;
+  try { seen = Boolean(sessionStorage.getItem(KEY)); } catch { /* storage blocked */ }
+  if (seen || reduced || !('IntersectionObserver' in window)) { section.classList.add('is-on', 'is-done'); return; }
+  const io = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    io.disconnect();
+    section.classList.add('is-on');
+    try { sessionStorage.setItem(KEY, '1'); } catch { /* storage blocked */ }
+  }, { rootMargin: '0px 0px -22% 0px', threshold: 1 });
+  io.observe($('.statement__text', section));
+}
 
-  // The tagline always fills the width of the text column (Ayden asked for it
-  // centred and taking up the horizontal space).
-  // - On a wide screen it is one line, sized so it runs from edge to edge.
-  // - On a phone held upright it is two stacked lines. Each line gets its own
-  //   size so both end up exactly as wide as the column: a tidy block instead
-  //   of one long line and one short one. (Same width as the "phones" rule
-  //   for .statement__line in main.css.)
-  // main.css sets a close estimate first, so the page looks right before this
-  // runs and without JavaScript.
-  const lines = $$('.statement__line', text);
-  const stacked = matchMedia('(max-width: 600px)');
-  const LARGEST = 240; // px; the same cap as in main.css, for very wide screens
-  function fitLines() {
-    lines.forEach((line) => { line.style.fontSize = ''; });
-    text.style.fontSize = '';
-    const room = text.clientWidth;
-    if (!room || !lines.length) return;
-    // Twice in both cases: text does not scale perfectly evenly, so the second pass takes out the last few pixels.
-    if (stacked.matches && lines.length > 1) {
-      lines.forEach((line) => {
-        for (let pass = 0; pass < 2; pass += 1) {
-          const size = parseFloat(getComputedStyle(line).fontSize);
-          const width = line.getBoundingClientRect().width;
-          if (size && width) line.style.fontSize = `${((size * room) / width).toFixed(2)}px`;
-        }
-      });
-      return;
-    }
-    for (let pass = 0; pass < 2; pass += 1) {
-      const size = parseFloat(getComputedStyle(text).fontSize);
-      const width = lines[lines.length - 1].getBoundingClientRect().right - lines[0].getBoundingClientRect().left;
-      if (size && width > 0) text.style.fontSize = `${Math.min((size * room) / width, LARGEST).toFixed(2)}px`;
-    }
-  }
-  fitLines();
-  let fitWidth = window.innerWidth;
-  window.addEventListener('resize', () => { if (window.innerWidth !== fitWidth) { fitWidth = window.innerWidth; fitLines(); } });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitLines);
+/* ------------------------------------------------------ selected work: light ---- */
 
-  if (reduced || !('IntersectionObserver' in window)) { words.forEach((w) => w.classList.add('is-on')); return; }
-
-  let visible = false;
-  let lit = -1;
-  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }, { rootMargin: '20% 0px' }).observe(section);
-
-  ticker.add(() => {
-    if (!visible) return;
-    const rect = text.getBoundingClientRect();
-    const vh = window.innerHeight;
-    const progress = clamp((vh * 0.9 - rect.top) / (rect.height + vh * 0.42), 0, 1);
-    const count = Math.round(progress * words.length * 1.12);
-    if (count === lit) return;
-    lit = count;
-    words.forEach((w, i) => w.classList.toggle('is-on', i < count));
+/**
+ * Each film comes up from near black to full light as it is scrolled in, like
+ * someone turning up a lamp (Ayden's pick, 2026-12-23). It follows the scroll
+ * both ways, and the right film of a pair comes up a little after the left one.
+ */
+function initLight() {
+  const films = $$('[data-light]').map((el) => {
+    const card = el.closest('.card');
+    return { el, i: [...card.parentElement.children].indexOf(card), at: -1 };
   });
+  if (!films.length || reduced) return;
+  let queued = false;
+  const draw = () => {
+    queued = false;
+    const H = window.innerHeight;
+    const pairs = window.innerWidth > 900;
+    for (const film of films) {
+      const box = film.el.getBoundingClientRect();
+      // 0 as its top edge comes on at the bottom of the screen, 1 once it is well up.
+      const raw = clamp((H - box.top) / (Math.min(box.height, H * 0.7) + H * 0.12) - (pairs ? film.i * 0.12 : 0), 0, 1);
+      if (raw === film.at) continue;
+      film.at = raw;
+      const p = raw * raw * (3 - 2 * raw);
+      film.el.style.setProperty('--light', raw === 1 ? 'none' : `brightness(${(0.06 + 0.94 * p ** 1.4).toFixed(3)})`);
+    }
+  };
+  const ask = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
+  window.addEventListener('scroll', ask, { passive: true });
+  window.addEventListener('resize', ask);
+  window.addEventListener('pageshow', ask);
+  draw();
 }
 
 /* ------------------------------------------------------------- stills strip ---- */

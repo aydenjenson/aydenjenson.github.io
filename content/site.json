@@ -56,8 +56,20 @@
       "bison-in-the-snow"
     ],
     "nameLine": ["Cinematographer", "Mankato, MN"],
-    "statement": "Create content WORTH watching.",
+    "statement": "Content worth watching.",
     "workHeading": "Selected Work",
+    "photoStrip": [
+      "brand/01-dumbbells",
+      "people/20-wildflowers-clean",
+      "events/12-champions",
+      "people/89-dance-class",
+      "brand/94-barbell-curl",
+      "people/17-first-dance",
+      "events/18-esports-focus",
+      "people/24-hands",
+      "people/102-couple-skylight"
+    ],
+    "hiddenGrades": ["06-the-beauty-of-color-grading-golden-hour"],
     "gradeHeading": "Color Grading Showcase",
     "gradeText": "Color is what can make or break a video. Drag the line across the frame to compare the original footage with my finished look.",
     "servicesHeading": "What I Do",
@@ -84,13 +96,26 @@
       { "label": "Based in", "value": "Mankato, Minnesota. Open to travel." },
       { "label": "Role", "value": "Director, Cinematographer, Editor, Colorist" }
     ],
+    "reel": "showreel",
     "clientsHeading": "Worked With",
-    "clients": ["Seraphim Studios", "Reborn Legacy Tattoo", "Gigli", "Allstar Nutrition", "Body Art Nutrition", "Hewitt", "Breek Arms", "Wingert Land Services", "Clix Gaming"],
+    "clients": ["Seraphim Studios", "Reborn Legacy Tattoo", "Gigli", "Allstar Nutrition", "Body Art Nutrition", "Hewitt Docks", "Breek Arms", "Wingert Land Services", "Clix Gaming", "Minnesota State University, Mankato", "HOTWORX"],
+    "clientLogos": {
+      "Reborn Legacy Tattoo": "reborn-legacy-rl.png",
+      "Allstar Nutrition": "allstar-nutrition.png",
+      "Body Art Nutrition": "body-art-nutrition.png",
+      "Clix Gaming": "clix-gaming.png",
+      "Seraphim Studios": "seraphim-studios-shaded.png",
+      "Gigli": "gigli.png",
+      "Hewitt Docks": "hewitt.png",
+      "Breek Arms": "breek-arms.png",
+      "Wingert Land Services": "wingert-land-services.png",
+      "Minnesota State University, Mankato": "minnesota-state-university-mankato.svg",
+      "HOTWORX": "hotworx.svg"
+    },
     "clientLinks": {
       "Seraphim Studios": "seraphim-studios",
       "Reborn Legacy Tattoo": "reborn-legacy-tattoo",
-      "Allstar Nutrition": "allstar-nutrition-giveaway",
-      "Body Art Nutrition": "allstar-body-art-tournament"
+      "Allstar Nutrition": "allstar-nutrition-giveaway"
     }
   },
 
@@ -125,6 +150,7 @@
         "summary": "People, event, and branding photography that matches the look of your video.",
         "body": "Stills and motion from the same shoot keep everything you publish looking like it belongs together. Photography can be booked on its own or added to any video project.",
         "project": "",
+        "photo": "brand/01-dumbbells",
         "href": "/photography/"
       }
     ],
@@ -139,7 +165,137 @@
       { "folder": "people", "label": "People" },
       { "folder": "events", "label": "Events" },
       { "folder": "brand", "label": "Branding" },
+      { "folder": "outdoors", "label": "Outdoors", "tab": false },
       { "folder": "explore", "label": "Explore", "tab": false, "hidden": true }
+    ],
+    "hiddenPhotos": [
+      "events/03-esports-red",
+      "brand/04-interview",
+      "people/05-blue-hour",
+      "brand/06-jeweler",
+      "events/07-concert",
+      "brand/08-cable-fly",
+      "brand/11-golden-gym",
+      "people/13-range-portrait",
+      "brand/14-juggle",
+      "brand/16-on-set",
+      "brand/21-barbell",
+      "events/23-guitarist",
+      "brand/25-product",
+      "brand/30-bin-staircase",
+      "brand/31-grain-elevator",
+      "people/02-golden-hour",
+      "people/10-dancer",
+      "brand/19-silhouette",
+      "brand/28-harvest-dust",
+      "brand/29-bins-big-sky",
+      "brand/32-cattle-fence",
+      "brand/38-corn-stalks",
+      "brand/40-green-rows",
+      "brand/41-autumn-field",
+      "brand/46-corn-rows"
+    ],
+    "order": [
+      [
+        "outdoors/48-bison-sunrise",
+        "brand/27-combines-sunset",
+        "people/20-wildflowers-clean",
+        "people/24-hands"
+      ],
+      [
+        "outdoors/49-hay-bales",
+        "outdoors/50-bow-on-post",
+        "brand/37-corn-ear",
+        "brand/51-rifle-kneeling",
+        "brand/52-rifle-sight",
+        "brand/53-rifle-in-hand"
+      ],
+      [
+        "people/54-gown-from-behind",
+        "people/55-gown-arms-crossed",
+        "people/56-dancer-white-dress",
+        "people/57-dancers-white-dresses",
+        "people/58-couple-hands"
+      ],
+      [
+        "brand/43-field-call",
+        "brand/42-wind-turbine",
+        "brand/45-bins-and-road",
+        "brand/47-rows-and-clouds",
+        "brand/36-soybean-pods"
+      ],
+      [
+        "brand/44-soybean-leaves",
+        "brand/59-thread-in-grass",
+        "brand/60-charging-handle",
+        "brand/61-muzzle-device",
+        "brand/62-barrel-on-rock",
+        "brand/63-barrel-side",
+        "brand/64-suppressor"
+      ],
+      [
+        "outdoors/65-turkey-fan",
+        "outdoors/66-turkey-over-shoulder",
+        "brand/67-rifle-on-post",
+        "outdoors/68-pines",
+        "brand/69-boat-dock",
+        "brand/70-treat-bags",
+        "events/71-ribbon-cutting",
+        "brand/39-red-rows"
+      ],
+      [
+        "brand/01-dumbbells",
+        "events/72-tunnel",
+        "events/73-arena-dancer",
+        "events/74-denim-jacket",
+        "brand/75-straight-razor",
+        "brand/76-cans-in-cooler",
+        "brand/34-laptop-hands"
+      ],
+      [
+        "events/12-champions",
+        "events/77-purple-headset",
+        "events/18-esports-focus",
+        "people/78-purple-gown-cap",
+        "people/79-purple-gown-stairs"
+      ],
+      [
+        "brand/80-can-at-camera",
+        "brand/81-can-in-leaves",
+        "brand/82-diner-fries",
+        "brand/83-cans-in-sky",
+        "brand/84-picnic-flatlay",
+        "brand/85-kwik-trip-cans",
+        "brand/86-protein-tub"
+      ],
+      [
+        "people/87-formal-group",
+        "people/88-formal-couple",
+        "people/89-dance-class",
+        "people/90-dance-team",
+        "brand/91-barbershop-lights",
+        "brand/92-brochure-hands"
+      ],
+      [
+        "brand/93-do-the-work",
+        "brand/94-barbell-curl",
+        "brand/95-training-floor",
+        "brand/96-gym-floor-portrait",
+        "brand/97-two-poses",
+        "brand/98-between-sets",
+        "brand/99-tattoo-back",
+        "brand/100-resting"
+      ],
+      [
+        "brand/35-bin-stairs",
+        "people/17-first-dance",
+        "events/101-kart",
+        "people/102-couple-skylight",
+        "events/103-basketball",
+        "brand/33-bins-through-gap",
+        "people/104-couple-doorway",
+        "events/105-esports-profile"
+      ]
     ]
   },
 
@@ -148,8 +304,7 @@
     "lead": "Brand films, commercials, and creative projects.",
     "categories": [
       { "id": "brand", "label": "Brand & Commercial" },
-      { "id": "creative", "label": "Creative & Film" },
-      { "id": "weddings", "label": "Weddings", "inquiries": false }
+      { "id": "creative", "label": "Creative & Film" }
     ]
   },
 
@@ -165,6 +320,13 @@
     { "from": "/fitness-wellness", "to": "/photography/" },
     { "from": "/portraits-people", "to": "/photography/" },
     { "from": "/esports-events", "to": "/photography/" },
-    { "from": "/exploration", "to": "/photography/" }
+    { "from": "/exploration", "to": "/photography/" },
+    { "from": "/work/the-beauty-of-color-grading", "to": "/work/" },
+    { "from": "/work/lil-otto-star", "to": "/work/" },
+    { "from": "/work/kylie-arnold-wedding", "to": "/work/" },
+    { "from": "/work/skylar-devin-wedding", "to": "/work/" },
+    { "from": "/work/john-mia-wedding", "to": "/work/" },
+    { "from": "/work/chill-connect", "to": "/work/" },
+    { "from": "/work/allstar-body-art-tournament", "to": "/work/" }
   ]
 }
