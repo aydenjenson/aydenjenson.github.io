@@ -168,6 +168,10 @@ content:
             label: The six titles over the reel (each project's web address name, top row first)
             type: string
             list: true
+          - name: workProjects
+            label: The six films in "Selected work" (web address names, in order; when empty, the ones marked to show are used)
+            type: string
+            list: true
           - name: nameLine
             label: The small line under your name (each entry is one part; parts are joined with a vertical bar)
             type: string

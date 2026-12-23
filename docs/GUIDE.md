@@ -19,7 +19,7 @@ Ask Claude: **"Start the preview."** The site opens in the Browser pane inside t
 ## What you have
 
 - A complete site: Home, Video, a page for each of 16 projects, Photo, Services, About, Contact, and a short Privacy page linked in the footer. (The menu says Video and Photo, as you asked. The page addresses still end in `/work/` and `/photography/`.)
-- 8 of your films play straight from the site with its own player. The other 15 play from YouTube when the visitor presses play.
+- 19 of your films play straight from the site. Most start silent, with a speaker button for sound; five wait for the play button (Super Bowl LIX, New Ulm Roll In, Allstar Nutrition Giveaway, Fresh Air, and Bison in the Snow). The other 5 play from YouTube when the visitor presses play.
 - 11 projects have a silent preview loop that plays on hover. The other 12 show a still until you add a loop (see "Adding motion").
 - 76 photos, the ones you kept, grouped by matching color palettes: golden sunsets first, black and white last. The photos you didn't keep are hidden, not deleted.
 - Search setup for "videographer / cinematographer in Mankato, MN": page titles, descriptions, a Services page, a sitemap and the structured data Google reads.
@@ -40,9 +40,9 @@ Ask Claude: **"Start the preview."** The site opens in the Browser pane inside t
 
 **Which projects show up where**
 
-- **The six titles over the reel** are a list you choose. Right now: Spec Ad - SCHEELS, Reborn Legacy Tattoo, Seraphim Studios, Western Fest Stampede Rodeo, Super Bowl LIX, Bison in the Snow. To change it, tell Claude "put ____ on the home page instead of ____".
-- A title only plays footage when that project has a preview loop. Seraphim Studios and Super Bowl LIX don't have one yet, so they open as a still picture that drifts slowly (see "Adding motion").
-- **The "Selected Work" cards** further down the home page are the projects marked as featured. They sit in even rows, two to a row, and come up from dark as you scroll, like someone turning up a light. Click one and its picture grows into the film's page; go back and it shrinks into its place again.
+- **The six titles over the reel** are a list you choose. Right now: Spec Ad - SCHEELS, Smokes & Oak 2026, Western Fest Stampede Rodeo, Reborn Legacy Tattoo, Iron Alliance, Dylan + Riley. To change it, tell Claude "put ____ on the home page instead of ____".
+- A title only plays footage when that project has a preview loop. Super Bowl LIX and a few others don't have one yet, so they open as a still picture that drifts slowly (see "Adding motion").
+- **The "Selected Work" cards** further down the home page are the six you picked, in your order (`workProjects` in `site.json`). They sit in even rows, two to a row, and come up from dark as you scroll, like someone turning up a light. Click one and its picture grows into the film's page; go back and it shrinks into its place again.
 - **Everything else** is on the Video page. It shows one project at a time: one film fills the screen, and the list of titles moves through the middle while the film behind them changes. On a computer, rest the mouse low on the list and it scrolls on by itself; rest it high and it scrolls back; the middle stays still so you can click. The title in the middle, the one that is playing, is bold. On a phone you drag the list with a finger. The buttons at the bottom filter the list. Click a title and the list turns into that film on the spot. **All films** under the film, the Esc key, or the Back button brings the list back where it was. You can also pull the film down with a finger, or scroll up on a computer. Sound is a small speaker, with a line through it while the film is silent.
 - **No numbers.** The "01", "02" labels and the photo counts are gone, as you asked. The only numbers left do a job: the "01 / 76" counter when a photo is open full screen, the length of the reel, and the year and length on each project page.
 
@@ -50,10 +50,10 @@ Ask Claude: **"Start the preview."** The site opens in the Browser pane inside t
 
 Under "Selected Work" on the home page there is one frame with a line across it. Left of the line is the frame before your grade, right of it the finished grade. Visitors drag the line. The list beside it switches to another frame.
 
-- Four of the six frames are real: the "before" and "after" come straight out of your film "The Beauty of Color Grading" (the barber, the tattoo, the dirt bike and the golden hour field).
-- **Two are stand-ins: the SCHEELS turkey and the rodeo.** You asked for faked F-Log on those, so their "before" was made from the finished frame, tuned to match how your real ungraded frames look. Anyone who grades for a living could tell on a close look, so swap them when you can.
+- Seven of the eight frames are real, with your ungraded footage on the left: SCHEELS, Seraphim Studios, Western Fest Rodeo, Reborn Legacy Tattoo, Dirt Bike, Smokes and Oak, and Fresh Air.
+- **One is a stand-in: Haircut.** Its "before" was made from the finished frame. Send the flat clip and Claude swaps it.
 - **To add or replace a frame, send two pictures of the same frame:** one exported with your grade turned off and one with it on, the same size. Any still format works. Tell Claude which project it is from.
-- You asked to swap the dirt bike and golden hour frames for the Evergreen wedding and Fresh Air. That is waiting on the video files: this PC has only the small YouTube thumbnails of those two.
+- You picked these frames on 2026-12-23. The old ones are kept on this PC, off the site.
 
 ## How every project page is written
 
@@ -191,10 +191,10 @@ Cutting preview loops and making web-sized copies of films. These need the origi
 
 A preview loop is an 8 to 10 second silent clip. It is what plays when someone hovers a project, and behind your name on the home page.
 
-These 12 projects don't have one yet and show a still instead:
-Seraphim Studios, OxCB, Iron Alliance, Super Bowl LIX, Fresh Air, New Ulm Roll In, the TrayAye music video, and two weddings (Justin + Veronica, Dylan + Riley).
+These 7 projects don't have one yet and show a still instead:
+Mark44, Gigli Yoga, Gigli Legacy Cup, Super Bowl LIX, New Ulm Roll In, the TrayAye music video, and one wedding (Justin + Veronica).
 
-Do Seraphim Studios and Super Bowl LIX first, because they are two of the six titles on the home page. Fresh Air is next: it is one of the "Selected work" cards.
+All six titles on the home page have loops now. Dylan + Riley plays the first 30 seconds of the film without sound, on the home page and on its own page. Pressing play there opens the whole film from YouTube.
 
 I searched this PC and the Passport drive for these and did not find them, so they are most likely in your Google Drive.
 

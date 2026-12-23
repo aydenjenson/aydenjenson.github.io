@@ -4,6 +4,9 @@
 // Two kinds of playback:
 //   "file"    the film is hosted on the site (media/films/<slug>.mp4). It plays
 //             on arrival, and the line under it is the site's own controls.
+//             With "play": "click" in projects.json it waits behind a play button
+//             and starts with sound. With "quietStart": 8.78 the silent playing
+//             begins at that second, and turning the sound on starts it from the top.
 //   "youtube" the film lives on YouTube. The page shows the poster and a play
 //             button; pressing it loads the normal YouTube player. Nothing is
 //             ever drawn on top of the YouTube player (their terms require that).
@@ -21,6 +24,14 @@ export function filmPage(ctx, p) {
   const i = ctx.projects.indexOf(p);
   const next = ctx.projects[(i + 1) % ctx.projects.length];
   const mode = p.film ? 'file' : 'youtube';
+  const waits = mode === 'file' && p.play === 'click';
+  // "openingPlays": true on a YouTube film: its silent loop plays behind the play button.
+  const opening = mode === 'youtube' && p.openingPlays ? (p.loop?.hd || p.loop?.sd) : '';
+  const button = html`
+      <button class="film__play" type="button" data-film-play aria-label="Play ${esc(p.title)}">
+        <span class="film__play-icon" aria-hidden="true"></span>
+        <span class="film__play-label">Play film${p.duration ? ` <span>${clock(p.duration)}</span>` : ''}</span>
+      </button>`;
 
   // End credits: the jobs first, then the people, then the facts about the film.
   // Ayden's name is left out on purpose (his choice, 2026-12-23): only the jobs
@@ -45,14 +56,11 @@ export function filmPage(ctx, p) {
 
   const frame = mode === 'file'
     ? html`
-      <video class="film__video" data-film-video src="${esc(p.film.src)}" poster="${esc(p.poster.src)}" playsinline preload="metadata" controls></video>`
+      <video class="film__video" data-film-video src="${esc(p.film.src)}" poster="${esc(p.poster.src)}" playsinline preload="metadata" controls></video>${waits ? html`${button}
+      <noscript><style>.film__play { display: none; }</style></noscript>` : ''}`
     : html`
       ${posterImg(p, { lazy: false, cls: 'film__poster', alt: `Still from ${p.title}` })}
-      <div class="film__embed" data-film-embed data-yt="${esc(p.ytId)}" data-title="${esc(p.title)}"></div>
-      <button class="film__play" type="button" data-film-play aria-label="Play ${esc(p.title)}">
-        <span class="film__play-icon" aria-hidden="true"></span>
-        <span class="film__play-label">Play film${p.duration ? ` <span>${clock(p.duration)}</span>` : ''}</span>
-      </button>
+      <div class="film__embed" data-film-embed data-yt="${esc(p.ytId)}" data-title="${esc(p.title)}"></div>${button}
       <noscript><a class="film__noscript" href="${youtubeWatchUrl(p.ytId)}">Watch &ldquo;${esc(p.title)}&rdquo; on YouTube</a></noscript>`;
 
   // The words in the line are plain text: film.js changes them (Play / Pause, Full screen / Exit).
@@ -68,7 +76,7 @@ export function filmPage(ctx, p) {
 
   const content = html`
 <div class="film-page" data-film-page>
-<article class="film film--${mode} film--${p.orientation}" data-film data-mode="${mode}" style="--ar:${p.ratio}">
+<article class="film film--${mode} film--${p.orientation}" data-film data-mode="${mode}"${waits ? ' data-waits' : ''}${opening ? ` data-opening="${esc(opening)}" data-opening-sd="${esc(p.loop.sd || opening)}"` : ''}${mode === 'file' && Number(p.quietStart) ? ` data-quiet-start="${Number(p.quietStart)}"` : ''} style="--ar:${p.ratio}">
   <div class="film__stage" data-film-stage>
     <div class="film__frame" data-film-frame>${frame}
     </div>

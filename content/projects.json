@@ -70,6 +70,7 @@
     },
     {
       "slug": "allstar-nutrition-giveaway",
+      "play": "click",
       "title": "Allstar Nutrition & Mankato Partners - Social Media Giveaway",
       "kind": "Social Media Giveaway",
       "category": "brand",
@@ -157,7 +158,112 @@
       "camera": "Fujifilm X-T3"
     },
     {
+      "slug": "smokes-and-oak-2026",
+      "title": "Smokes & Oak 2026 Recap",
+      "kind": "Event Recap",
+      "category": "brand",
+      "year": 2026,
+      "youtube": "https://www.youtube.com/watch?v=B-ca10thcqs",
+      "date": "2026-12-23",
+      "role": "Videographer, Editor, Colorist",
+      "client": "Rick and Colleen VanBlarcom",
+      "description": "A recap of Smokes & Oak 2026 at The Barn at Ballard Creek.",
+      "camera": "Lumix S5IIX"
+    },
+    {
+      "slug": "mark44",
+      "title": "Mark44 Social Media Ad",
+      "kind": "Social Media Ad",
+      "category": "brand",
+      "year": 2025,
+      "youtube": "https://www.youtube.com/watch?v=Bhnjp2u7ebY",
+      "date": "2026-12-23",
+      "role": "Director, Videographer, Editor",
+      "client": "Mark44 Martial Arts Academy",
+      "camera": "Fujifilm X-T3"
+    },
+    {
+      "slug": "mankato-motors",
+      "quietStart": 6.9,
+      "title": "Mankato Motors NIL Promo",
+      "kind": "Social Media Ad",
+      "category": "brand",
+      "year": 2025,
+      "youtube": "https://www.youtube.com/watch?v=ML8Mavr2VsU",
+      "date": "2026-12-23",
+      "role": "Director, Videographer, Editor",
+      "client": "Mankato Motor Co.",
+      "camera": "Fujifilm X-T3, DJI Mini 3 Pro",
+      "credits": [
+        { "label": "Talent", "value": "TreShawn Watson" },
+        { "label": "Drone Operator", "value": "Jesse Yeakle" }
+      ]
+    },
+    {
+      "slug": "gigli-yoga",
+      "title": "Gigli Yoga Social Media Ad",
+      "kind": "Social Media Ad",
+      "category": "brand",
+      "year": 2024,
+      "youtube": "https://www.youtube.com/watch?v=4FwXO6G24p0",
+      "date": "2026-12-23",
+      "role": "Director, Videographer, Editor",
+      "client": "Gigli",
+      "camera": "Fujifilm X-T3",
+      "credits": [
+        { "label": "Talent", "value": "Allie Anderson" }
+      ]
+    },
+    {
+      "slug": "gigli-legacy-cup",
+      "title": "Gigli Legacy Cup Recap",
+      "kind": "Event Recap",
+      "category": "brand",
+      "year": 2024,
+      "youtube": "https://www.youtube.com/watch?v=ZgfMjtApZUw",
+      "date": "2026-12-23",
+      "aspect": "9:16",
+      "duration": 17,
+      "role": "Director, Videographer, Editor",
+      "client": "Gigli",
+      "camera": "Fujifilm X-T3"
+    },
+    {
+      "slug": "wingert-property-auction-showcase",
+      "title": "Wingert Property Auction Showcase",
+      "kind": "Property Showcase",
+      "category": "brand",
+      "year": 2026,
+      "date": "2026-12-23",
+      "role": "Director, Videographer, Editor",
+      "camera": "Sony FX3",
+      "client": "Wingert Land Services"
+    },
+    {
+      "slug": "wingert-property-listing-showcase-1",
+      "title": "Wingert Property Listing Showcase 1",
+      "kind": "Property Showcase",
+      "category": "brand",
+      "year": 2026,
+      "date": "2026-12-23",
+      "role": "Director, Videographer, Editor",
+      "camera": "Sony FX3",
+      "client": "Wingert Land Services"
+    },
+    {
+      "slug": "wingert-property-listing-showcase-2",
+      "title": "Wingert Property Listing Showcase 2",
+      "kind": "Property Showcase",
+      "category": "brand",
+      "year": 2026,
+      "date": "2026-12-23",
+      "role": "Director, Videographer, Editor",
+      "camera": "Sony FX3",
+      "client": "Wingert Land Services"
+    },
+    {
       "slug": "super-bowl-lix",
+      "play": "click",
       "title": "Super Bowl LIX - Through My Lens",
       "kind": "Travel Film",
       "category": "creative",
@@ -174,6 +280,7 @@
     },
     {
       "slug": "fresh-air",
+      "play": "click",
       "title": "Fresh Air - Travel",
       "kind": "Short Film",
       "category": "creative",
@@ -226,6 +333,7 @@
       "inquiries": false,
       "year": 2024,
       "youtube": "https://www.youtube.com/watch?v=dFlz4SUGXdE",
+      "openingPlays": true,
       "date": "2024-11-12",
       "published": "2024-11-12T11:08:45-08:00",
       "duration": 316,
@@ -251,6 +359,7 @@
     },
     {
       "slug": "new-ulm-roll-in",
+      "play": "click",
       "title": "New Ulm Roll In",
       "kind": "Event Film",
       "category": "creative",
@@ -300,6 +409,7 @@
     },
     {
       "slug": "bison-in-the-snow",
+      "play": "click",
       "title": "Bison in the Snow",
       "kind": "Nature Film",
       "category": "creative",

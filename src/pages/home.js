@@ -26,8 +26,10 @@ export function homePage(ctx) {
   const chosen = (site.home.heroProjects || []).map((slug) => ctx.projects.find((p) => p.slug === slug)).filter(Boolean);
   const heroProjects = (chosen.length ? chosen : ctx.featured).slice(0, HERO_TITLES);
   const reel = ctx.projects.find((p) => p.slug === site.home.reelProject) || heroProjects[0];
-  // The "Selected work" cards further down are the projects marked "featured": true.
-  const cards = ctx.featured.slice(0, CARDS);
+  // The "Selected work" cards further down: the list in site.json (home.workProjects),
+  // in that order, or the projects marked "featured": true when that list is empty.
+  const picked = (site.home.workProjects || []).map((slug) => ctx.projects.find((p) => p.slug === slug)).filter(Boolean);
+  const cards = (picked.length ? picked : ctx.featured).slice(0, CARDS);
   // home.photoStrip lists the photos in the strip, in order. Without it the first ten are used.
   const strip = (site.home.photoStrip || []).map((id) => ctx.photos.find((p) => p.id === id)).filter(Boolean);
   const stills = strip.length ? strip : ctx.photos.slice(0, 10);

@@ -1366,6 +1366,7 @@ html:not(.js) .film__line > :not(.film__back) { display: none; }
   /* A long title may wrap on a narrow phone instead of running off the screen */
   .hero__item { max-width: 100%; white-space: normal; }
   .hero__link { padding: 9px 10px; text-align: left; text-wrap: balance; }
+  .hero__see { white-space: nowrap; }
 }
 /* Touch screens have no pointer for the blur spot to trail, and less room at the bottom */
 @media (max-width: 900px), (hover: none) {

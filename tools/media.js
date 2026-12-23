@@ -342,7 +342,7 @@ function readFrame(input, { at, frame, crop, edge = 1920 } = {}) {
   args.push('-i', input);
   if (crop) filters.push(`crop=${crop}`);
   filters.push(scaleFilter(edge));
-  args.push('-vf', filters.join(','), '-frames:v', '1', '-f', 'image2pipe', '-c:v', 'ppm', '-');
+  args.push('-vf', filters.join(','), '-frames:v', '1', '-f', 'image2pipe', '-pix_fmt', 'rgb24', '-c:v', 'ppm', '-');
   const result = spawnSync('ffmpeg', args, { maxBuffer: 256 * 1024 * 1024 });
   if (result.error) fail(`Could not run ffmpeg. Is FFmpeg installed? (${result.error.message})`);
   if (result.status !== 0 || !result.stdout.length) {

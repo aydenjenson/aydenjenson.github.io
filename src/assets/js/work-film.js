@@ -179,7 +179,8 @@ export function initWorkFilm(hooks) {
     const { page, title } = built;
     const film = $('[data-film]', page);
     const frameEl = $('[data-film-frame]', page);
-    const video = $('[data-film-video]', page);
+    // A film that waits for its play button is treated like a YouTube one: the preview stays until it is pressed.
+    const video = film.hasAttribute('data-waits') ? null : $('[data-film-video]', page);
     const layerVideo = $('video', layer);
 
     const scrolled = window.scrollY;

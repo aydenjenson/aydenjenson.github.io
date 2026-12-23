@@ -388,6 +388,9 @@ export function build() {
   ];
   if (labPages) pages.push(...labPages(ctx));
 
+  for (const slug of site.home?.workProjects || []) {
+    if (!projects.some((x) => x.slug === slug)) warn(`content/site.json: home.workProjects lists "${slug}", which is not a project slug. It is skipped.`);
+  }
   for (const slug of site.home?.heroProjects || []) {
     const p = projects.find((x) => x.slug === slug);
     if (!p) warn(`content/site.json: home.heroProjects lists "${slug}", which is not a project slug. It is skipped.`);

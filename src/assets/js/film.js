@@ -2,8 +2,13 @@
 //   data-mode="file"     a film hosted on the site: plays on arrival (muted).
 //                        The site's own controls are the line under the film;
 //                        nothing sits on the picture.
+//                        data-waits: it waits for the play button instead, and
+//                        starts with sound. data-quiet-start: while silent it
+//                        plays from that second; with sound, from the top.
 //   data-mode="youtube"  poster + play button; pressing it loads the standard
 //                        YouTube player. We never draw anything over that player.
+//                        data-opening: a silent loop from our own files plays
+//                        behind the button, and is removed before YouTube loads.
 //
 // The Video page also uses this when a title in the list becomes the film
 // (work.js): setupFilm() returns a function that switches everything off again.
@@ -30,15 +35,28 @@ export default function initFilm() {
 
 /** Wire up one film. `play: false` leaves starting it to the caller. */
 export function setupFilm(root, { play = true } = {}) {
-  return root.dataset.mode === 'youtube' ? setupYouTube(root) : setupFile(root, play);
+  return root.dataset.mode === 'youtube' ? setupYouTube(root, play) : setupFile(root, play);
 }
 
 /* ----------------------------------------------------------------- YouTube ---- */
 
-function setupYouTube(root) {
+function setupYouTube(root, play) {
   const button = $('[data-film-play]', root);
   const holder = $('[data-film-embed]', root);
   if (!button || !holder) return () => {};
+
+  // The silent opening behind the play button. On the Video page the list's own loop carries on there instead.
+  if (play && root.dataset.opening && !reduced) {
+    const opening = document.createElement('video');
+    Object.assign(opening, { muted: true, loop: true, playsInline: true, src: innerWidth <= 900 ? root.dataset.openingSd : root.dataset.opening });
+    opening.className = 'film__video';
+    opening.setAttribute('aria-hidden', 'true');
+    opening.style.opacity = 0;
+    opening.addEventListener('playing', () => { opening.style.opacity = ''; opening.animate({ opacity: [0, 1] }, { duration: 400 }); }, { once: true });
+    button.before(opening);
+    opening.play().catch(() => opening.remove());
+    root.addEventListener('film:youtube', () => opening.remove(), { once: true });
+  }
 
   button.addEventListener('click', () => {
     // Anything of ours on the picture goes first, so nothing is ever over the player.
@@ -76,7 +94,16 @@ function setupFile(root, play) {
   // Our controls take over from the browser's.
   video.controls = false;
   video.muted = true;
-  video.loop = true;
+  const playBtn = $('[data-film-play]', root);
+  let waiting = root.hasAttribute('data-waits') && !!playBtn;
+  // Silent start further in: loop back to that second, not to the top, until there is sound.
+  let quietFrom = Number(root.dataset.quietStart) || 0;
+  video.loop = !quietFrom;
+  if (quietFrom) {
+    const jump = () => { if (quietFrom) video.currentTime = quietFrom; };
+    if (video.readyState >= 1) jump(); else on(video, 'loadedmetadata', jump, { once: true });
+    on(video, 'ended', () => { if (quietFrom) { jump(); video.play().catch(() => {}); } });
+  }
   video.setAttribute('muted', '');
 
   let idleTimer;
@@ -102,13 +129,30 @@ function setupFile(root, play) {
     if (isFull() && !video.paused) idleTimer = setTimeout(() => root.classList.add('is-idle'), 2600);
   }
 
+  /** The play button of a film that waits: from the top, with sound. */
+  function begin() {
+    waiting = false;
+    hadSound = true;
+    root.dispatchEvent(new CustomEvent('film:youtube')); // the Video page takes its preview away
+    root.classList.add('is-started');
+    video.muted = false;
+    video.play().catch(() => {});
+    toggleBtn?.focus({ preventScroll: true });
+  }
   function togglePlay() {
+    if (waiting) { begin(); return; }
     if (video.paused) video.play().catch(() => {});
     else video.pause();
   }
   function toggleSound() {
+    if (waiting) { begin(); return; }
     video.muted = !video.muted;
     if (!video.muted) hadSound = true;
+    if (!video.muted && quietFrom) {
+      quietFrom = 0;
+      video.loop = true;
+      video.currentTime = 0;
+    }
   }
   function toggleFullscreen() {
     if (document.fullscreenElement) document.exitFullscreen();
@@ -120,6 +164,7 @@ function setupFile(root, play) {
   if (muteBtn) on(muteBtn, 'click', toggleSound);
   if (fsBtn) on(fsBtn, 'click', toggleFullscreen);
 
+  if (playBtn) on(playBtn, 'click', (event) => { event.stopPropagation(); begin(); });
   // Clicking the picture: the first click starts it over with sound, later clicks pause and play.
   on(frame, 'click', () => {
     if (hadSound || !video.muted) { togglePlay(); return; }
@@ -183,7 +228,7 @@ function setupFile(root, play) {
     watcher.observe(stage);
   }
 
-  if (play && !reduced) video.play().catch(() => {}).finally(render);
+  if (play && !waiting && !reduced) video.play().catch(() => {}).finally(render);
   render();
 
   return () => {
