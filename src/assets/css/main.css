@@ -614,11 +614,9 @@ a:hover .brackets, a:focus-visible .brackets { opacity: 1; transform: none; }
 .js.is-ready .hero__foot { transition-delay: 0.9s; }
 
 /* The opening, on the first page of a visit only (Ayden's pick on 2026-12-23, "Yours,
-   improved"): the name arrives letter by letter over black, one shot fades up evenly
-   behind it and holds, and everything else comes after the name. .intro-in starts the
-   name; .is-ready, 1.25 seconds later, starts the rest. home.js plays the shot and cuts
-   to the reel. The curve is an even fade: slow, steady, slow. */
-.hero__reel .hero__opening { z-index: 2; opacity: 1; transition: none; }
+   improved"): the name arrives letter by letter over black, the reel fades up evenly
+   behind it, and everything else comes after the name. .intro-in starts the name;
+   .is-ready, 1.25 seconds later, starts the rest. The curve is an even fade: slow, steady, slow. */
 .js.first-visit .page--home .hero__title { z-index: 95; }
 .js.first-visit .page--home .hero__name .ch {
   opacity: 0; filter: blur(14px);

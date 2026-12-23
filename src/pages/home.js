@@ -36,7 +36,7 @@ export function homePage(ctx) {
   const hero = html`
 <section class="hero" data-hero aria-label="Featured work">
   <div class="hero__media" aria-hidden="true">
-    <div class="hero__reel" data-hero-reel data-loop="${esc(reel.loop?.sd || '')}" data-loop-hd="${esc(reel.loop?.hd || '')}"${ctx.media.opening ? ` data-opening="${esc(ctx.media.opening.wide)}" data-opening-tall="${esc(ctx.media.opening.tall)}"` : ''}>
+    <div class="hero__reel" data-hero-reel data-loop="${esc(reel.loop?.sd || '')}" data-loop-hd="${esc(reel.loop?.hd || '')}">
       <img class="hero__img" src="${esc(still(reel))}" alt="" fetchpriority="high" decoding="async">
     </div>
     ${heroProjects.map((p) => html`

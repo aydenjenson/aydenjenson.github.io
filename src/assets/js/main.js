@@ -24,12 +24,14 @@ function ready() {
 function boot() {
   const intro = page === 'home' && html.classList.contains('first-visit') && !reduced;
   if (intro) {
-    // The name arrives letter by letter over black, then one shot fades up behind it
-    // and holds (home.js plays it and cuts to the reel). The rest follows the name:
-    // the times are in main.css, section 6. A slow connection waits up to 3.2 seconds.
+    // The name arrives letter by letter over black, then the reel fades up behind it.
+    // The rest follows the name: the times are in main.css, section 6.
     setTimeout(() => html.classList.add('intro-in'), 60);
-    const shot = new Promise((resolve) => { window.addEventListener('aj-opening', resolve, { once: true }); });
-    Promise.all([wait(1310), Promise.race([shot, wait(3200)])]).then(ready);
+    const poster = $('.hero__img');
+    const posterLoaded = poster && !poster.complete
+      ? new Promise((resolve) => { poster.addEventListener('load', resolve, { once: true }); poster.addEventListener('error', resolve, { once: true }); })
+      : Promise.resolve();
+    Promise.all([wait(1310), Promise.race([posterLoaded, wait(3200)])]).then(ready);
   } else {
     html.classList.remove('first-visit');
     const fonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();

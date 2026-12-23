@@ -13,15 +13,14 @@
 //    The CSS in main.css (section 6) does the moving; this file only adds and
 //    removes the classes is-left / is-right / is-hovered / is-active.
 // 2. A soft blur spot trails the pointer while it is over the name.
-// 3. The opening: on the first page of a visit one held shot plays behind the name,
-//    then cuts to the reel.
+// 3. The opening: on the first page of a visit the reel waits under the black until
+//    the name has arrived, then fades up from its first shot.
 // 4. The tagline arrives once per visit, with the word "worth" last.
 // 5. The Selected Work films come up out of the dark as they are scrolled in.
 // 6. The stills strip slides sideways as the page scrolls.
 import { $, $$, lerp, clamp, reduced, saveData, ticker } from './util.js';
 
 const T = 700; // milliseconds; keep in step with --hero-t in main.css
-const HOLD = 4000; // how long the opening's shot runs before the cut to the reel
 
 export default function initHome() {
   initHero();
@@ -58,7 +57,7 @@ function initHero() {
 
   /** The layer's <video>, created the first time it is needed. */
   function videoOf(layer, create = true) {
-    let video = $('video:not(.hero__opening)', layer);
+    let video = $('video', layer);
     if (video || !create) return video;
     const src = (window.innerWidth >= 1100 && layer.dataset.loopHd) || layer.dataset.loop || layer.dataset.loopHd;
     if (!src || reduced || saveData) return null;
@@ -263,54 +262,10 @@ function initHero() {
 
   /* ---- start, and rest when the hero is off screen ---- */
 
-  /**
-   * The opening (Ayden's pick, 2026-12-23): one shot that holds, then a cut to the
-   * reel. main.js waits for the "aj-opening" event before it lifts the black, so the
-   * shot is never missing. If it cannot play (an iPhone in Low Power Mode, a very
-   * slow connection) the reel is there instead.
-   */
-  function playOpening() {
-    const tall = window.innerHeight > window.innerWidth;
-    const shot = document.createElement('video');
-    const lift = () => window.dispatchEvent(new Event('aj-opening'));
-    let over = false;
-    const end = () => { over = true; shot.remove(); };
-    const giveUp = () => { if (over) return; end(); play(activeLayer); lift(); };
-    const late = setTimeout(giveUp, 3000);
-    shot.className = 'hero__opening';
-    shot.muted = true;
-    shot.playsInline = true;
-    shot.setAttribute('muted', '');
-    shot.setAttribute('playsinline', '');
-    shot.preload = 'auto';
-    shot.src = tall ? reel.dataset.openingTall : reel.dataset.opening;
-    shot.addEventListener('error', giveUp, { once: true });
-    shot.addEventListener('playing', () => {
-      if (over) return;
-      clearTimeout(late);
-      lift();
-      // The reel is fetched meanwhile. It starts from its first frame under the shot,
-      // which is taken away once the reel is really moving.
-      const video = videoOf(reel);
-      setTimeout(() => {
-        if (!video || !inView || activeLayer !== reel) { end(); play(activeLayer); return; }
-        if (!video.paused) { end(); return; } // already moving: the name was clicked
-        video.addEventListener('playing', end, { once: true });
-        play(reel);
-        setTimeout(end, 4000);
-      }, HOLD);
-    }, { once: true });
-    reel.append(shot);
-    // It starts while the screen is still black, a second after the name begins.
-    setTimeout(() => { if (!over) shot.play().catch(giveUp); }, 900);
-  }
-
+  // On a first visit the reel waits under the black, so it fades up from its first shot.
   const first = document.documentElement.classList.contains('first-visit');
-  if (first && reel.dataset.opening && !reduced && !saveData) playOpening();
-  else {
-    play(reel);
-    window.dispatchEvent(new Event('aj-opening'));
-  }
+  if (first && !reduced) setTimeout(() => { if (inView && activeLayer === reel) play(reel); }, 900);
+  else play(reel);
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(([entry]) => {
       inView = entry.isIntersecting;

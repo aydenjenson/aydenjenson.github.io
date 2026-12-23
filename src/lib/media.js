@@ -96,12 +96,6 @@ export function scanMedia(root) {
       .map((p) => ({ ...p, category: dir.name, id: `${dir.name}/${p.name}` })));
   }
 
-  // ---- opening -------------------------------------------------------------
-  // The shot behind the home page's opening: wide.mp4, and tall.mp4 for upright screens.
-  const opening = ['wide', 'tall'].every((n) => fs.existsSync(path.join(mediaDir, 'opening', `${n}.mp4`)))
-    ? { wide: url('opening', 'wide.mp4'), tall: url('opening', 'tall.mp4') }
-    : null;
-
   // ---- about ---------------------------------------------------------------
   const about = {};
   for (const img of scanImageFolder(path.join(mediaDir, 'about'), (name) => url('about', name))) {
@@ -131,7 +125,7 @@ export function scanMedia(root) {
     if (real || standIn) grades.push({ name: base, after, before: real || standIn, simulated: !real });
   }
 
-  return { loops, films, posters, stills, photos, opening, about, logos, grades };
+  return { loops, films, posters, stills, photos, about, logos, grades };
 }
 
 // The proportions of an SVG, from its viewBox.
