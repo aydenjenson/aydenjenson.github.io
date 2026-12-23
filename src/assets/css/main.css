@@ -603,6 +603,27 @@ a:hover .brackets, a:focus-visible .brackets { opacity: 1; transform: none; }
 .hero__reel-time { color: var(--fg-dim); }
 .hero__social { justify-self: end; }
 
+/* A phone held upright. Safari's bar floats over the page, so a hero that stops where
+   the bar starts (100svh) leaves a strip under it with the tagline showing (Ayden saw
+   it on his iPhone, 2026-12-23). The footage therefore runs on past the bar, a little
+   further than any phone needs, while the name, the titles, and the bottom row keep to
+   the part of the screen above the bar. */
+@media (max-width: 900px) and (orientation: portrait) and (hover: none) {
+  .hero {
+    --clear: max(100svh, 440px);
+    height: max(calc(100lvh + 60px), calc(var(--clear) * 1.16));
+  }
+  .hero__title { top: calc(var(--clear) / 2); }
+  .hero__grid { bottom: auto; height: var(--clear); }
+  .hero__foot { bottom: calc(100% - var(--clear) + max(calc(var(--pad) - 8px), env(safe-area-inset-bottom))); }
+  /* The soft dark band sits behind the bottom row and fades out both ways */
+  .hero__bar--bottom {
+    bottom: calc(100% - var(--clear) - 34px); height: 109px;
+    -webkit-mask-image: linear-gradient(0deg, transparent 0%, #000 40%, #000 60%, transparent 100%);
+    mask-image: linear-gradient(0deg, transparent 0%, #000 40%, #000 60%, transparent 100%);
+  }
+}
+
 /* Entrance: everything but the name waits for .is-ready */
 .js .hero__item, .js .hero__role, .js .hero__foot, .js .page--home .nav {
   opacity: 0; filter: blur(8px);
@@ -645,7 +666,7 @@ a:hover .brackets, a:focus-visible .brackets { opacity: 1; transform: none; }
   text-align: center;
   white-space: nowrap;
 }
-/* It arrives once per visit with a hole in it, and "worth" fills the hole last
+/* It arrives, each time the page loads, with a hole in it, and "worth" fills the hole last
    (home.js adds .is-on). The serif has one weight, so "worth" is made bold with an
    outline, which thickens the letters without moving the line. */
 .js .word { opacity: 0; }

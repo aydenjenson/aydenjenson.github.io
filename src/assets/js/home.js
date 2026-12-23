@@ -15,7 +15,7 @@
 // 2. A soft blur spot trails the pointer while it is over the name.
 // 3. The opening: on the first page of a visit the reel waits under the black until
 //    the name has arrived, then fades up from its first shot.
-// 4. The tagline arrives once per visit, with the word "worth" last.
+// 4. The tagline arrives when it is scrolled to, with the word "worth" last.
 // 5. The Selected Work films come up out of the dark as they are scrolled in.
 // 6. The stills strip slides sideways as the page scrolls.
 import { $, $$, lerp, clamp, reduced, saveData, ticker } from './util.js';
@@ -303,15 +303,11 @@ function initHero() {
 function initStatement() {
   const section = $('[data-statement]');
   if (!section) return;
-  const KEY = 'aj-line';
-  let seen = false;
-  try { seen = Boolean(sessionStorage.getItem(KEY)); } catch { /* storage blocked */ }
-  if (seen || reduced || !('IntersectionObserver' in window)) { section.classList.add('is-on', 'is-done'); return; }
+  if (reduced || !('IntersectionObserver' in window)) { section.classList.add('is-on', 'is-done'); return; }
   const io = new IntersectionObserver(([entry]) => {
     if (!entry.isIntersecting) return;
     io.disconnect();
     section.classList.add('is-on');
-    try { sessionStorage.setItem(KEY, '1'); } catch { /* storage blocked */ }
   }, { rootMargin: '0px 0px -22% 0px', threshold: 1 });
   io.observe($('.statement__text', section));
 }

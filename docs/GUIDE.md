@@ -29,7 +29,7 @@ Ask Claude: **"Start the preview."** The site opens in the Browser pane inside t
 
 - **Your name** sits in the middle in capitals, in its own font (Marcellus), with one small line close under it ("Cinematographer | Mankato, MN"). That line is always exactly as wide as your name, on every screen size. Both were made larger in the November 17 revisions: you picked the largest of the four sizes and asked for less space between the name and the line. The line sits just low enough to clear the tail of the J. The name is the only place that uses this font; headings everywhere else are in Gambarino.
 - **The opening** plays once per visit: your name arrives on black, your reel fades up behind it, then the titles and the menu arrive.
-- **Under the reel** is your tagline, "Content worth watching." It is one centered line on every screen. The first time someone sees it, "worth" arrives last, in bold. Selected Work follows straight after it.
+- **Under the reel** is your tagline, "Content worth watching." It is one centered line on every screen. When someone scrolls to it, "worth" arrives last, in bold. Selected Work follows straight after it.
 - **Hover a project title:** a blurred strip of that project slides in from the side of the screen the title is on. Move away and it slides back.
 - **Click a title:** the project opens across the whole screen, sharpens and plays, and the title turns into **See project**. Click that to go to the project's page.
 - **Click your name:** back to the reel.

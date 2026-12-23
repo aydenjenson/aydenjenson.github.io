@@ -74,7 +74,7 @@ export function homePage(ctx) {
 </section>`;
 
   // The tagline is one line. Each word is its own span because they arrive one after
-  // another, once per visit, with "worth" last and in bold (home.js and main.css).
+  // another when it is scrolled to, with "worth" last and in bold (home.js and main.css).
   const statement = html`
 <section class="statement" id="intro" data-statement aria-label="Introduction">
   <p class="statement__text">${String(site.home.statement || '').split(/\s+/).filter(Boolean).map((w) => `<span class="word${/^worth$/i.test(w) ? ' word--late' : ''}">${esc(w)}</span>`).join(' ')}</p>
