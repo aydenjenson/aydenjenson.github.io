@@ -143,8 +143,9 @@ export default function initWork() {
     let pointerY = null;
     let pos = 0;
     let stop = null;
+    let held = false; // the button is down: the list stays put, so press and release land on the same title
     const drift = (time, dt) => {
-      if (pointerY === null) return;
+      if (held || pointerY === null) return;
       const rect = list.getBoundingClientRect();
       const v = clamp((pointerY - (rect.top + rect.height / 2)) / (rect.height / 2), -1, 1);
       const away = Math.abs(v);
@@ -165,6 +166,8 @@ export default function initWork() {
       if (!stop) { pos = list.scrollTop; stop = ticker.add(drift); }
     });
     list.addEventListener('pointerleave', leave);
+    list.addEventListener('pointerdown', (event) => { held = event.pointerType === 'mouse'; });
+    ['pointerup', 'pointercancel', 'blur'].forEach((type) => window.addEventListener(type, () => { held = false; }));
     window.addEventListener('blur', leave);
   }
 
@@ -185,6 +188,8 @@ export default function initWork() {
   // Keyboard. Tab brings the focused title to the middle; Arrow Up / Down step
   // one title at a time while the section is on screen.
   list.addEventListener('focusin', (event) => {
+    // A mouse press focuses the link too; moving the list then would lose the click.
+    if (!event.target.matches(':focus-visible')) return;
     const item = event.target.closest('.work__item');
     const index = shown.indexOf(item);
     if (index >= 0) list.scrollTo({ top: targetOf(index), behavior: 'auto' });
