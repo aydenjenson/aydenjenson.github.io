@@ -59,8 +59,8 @@
       "fresh-air",
       "wealth-from-within",
       "seraphim-studios",
+      "wingert-property-listing-showcase-1",
       "oxcb-event-promotion",
-      "justin-veronica-wedding",
       "gigli-legacy-cup"
     ],
     "nameLine": ["Cinematographer", "Mankato, MN"],
@@ -77,7 +77,8 @@
       "people/24-hands",
       "people/102-couple-skylight"
     ],
-    "hiddenGrades": ["06-the-beauty-of-color-grading-golden-hour"],
+    "hiddenGrades": ["02-seraphim-studios", "06-the-beauty-of-color-grading-golden-hour"],
+    "gradeLabels": { "08-haircut": "Seraphim Studios" },
     "gradeHeading": "Color Grading Showcase",
     "gradeText": "Color is what can make or break a video. Drag the line across the frame to compare the original footage with my finished look.",
     "servicesHeading": "What I Do",

@@ -53,6 +53,17 @@ export function stopLoop(video) {
   video.pause();
 }
 
+/** Play every "view" loop inside `root` while it is on screen. Returns a function that stops watching. */
+export function watchLoops(root = document) {
+  const loops = $$('video[data-loop-video="view"]', root);
+  if (!loops.length || !('IntersectionObserver' in window) || reduced || saveData) return () => {};
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => (entry.isIntersecting ? playLoop(entry.target) : stopLoop(entry.target)));
+  }, { threshold: 0.35 });
+  loops.forEach((v) => io.observe(v));
+  return () => io.disconnect();
+}
+
 /** 95 -> "1:35" */
 export function clock(seconds) {
   const s = Math.max(0, Math.floor(seconds || 0));

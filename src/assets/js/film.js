@@ -12,7 +12,7 @@
 //
 // The Video page also uses this when a title in the list becomes the film
 // (work.js): setupFilm() returns a function that switches everything off again.
-import { $, clamp, clock, reduced, ticker } from './util.js';
+import { $, clamp, clock, reduced, saveData, ticker } from './util.js';
 
 export default function initFilm() {
   const root = $('[data-film]');
@@ -46,16 +46,22 @@ function setupYouTube(root, play) {
   if (!button || !holder) return () => {};
 
   // The silent opening behind the play button. On the Video page the list's own loop carries on there instead.
-  if (play && root.dataset.opening && !reduced) {
+  // It plays only while it is on screen.
+  if (play && root.dataset.opening && !reduced && !saveData) {
     const opening = document.createElement('video');
-    Object.assign(opening, { muted: true, loop: true, playsInline: true, src: innerWidth <= 900 ? root.dataset.openingSd : root.dataset.opening });
+    Object.assign(opening, { muted: true, loop: true, playsInline: true, preload: 'none', src: innerWidth <= 900 ? root.dataset.openingSd : root.dataset.opening });
     opening.className = 'film__video';
     opening.setAttribute('aria-hidden', 'true');
     opening.style.opacity = 0;
     opening.addEventListener('playing', () => { opening.style.opacity = ''; opening.animate({ opacity: [0, 1] }, { duration: 400 }); }, { once: true });
     button.before(opening);
-    opening.play().catch(() => opening.remove());
-    root.addEventListener('film:youtube', () => opening.remove(), { once: true });
+    const watch = new IntersectionObserver(([entry]) => {
+      // A pause can interrupt a start; only a real refusal (a phone saving power) takes the loop away.
+      if (entry.isIntersecting) opening.play().catch((error) => { if (error.name === 'NotAllowedError') opening.remove(); });
+      else opening.pause();
+    }, { threshold: 0.2 });
+    watch.observe(button.parentElement); // the picture, not the whole page
+    root.addEventListener('film:youtube', () => { watch.disconnect(); opening.remove(); }, { once: true });
   }
 
   button.addEventListener('click', () => {
@@ -218,11 +224,11 @@ function setupFile(root, play) {
     wake();
   });
 
-  /* Scrolled down to the credits: pause a film that has sound, resume on return */
+  /* Scrolled down to the credits: pause the film, resume on return */
   let watcher = null;
   if ('IntersectionObserver' in window) {
     watcher = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting && !video.paused && !video.muted) { video.pause(); pausedByScroll = true; }
+      if (!entry.isIntersecting && !video.paused) { video.pause(); pausedByScroll = true; }
       else if (entry.isIntersecting && pausedByScroll) { pausedByScroll = false; video.play().catch(() => {}); }
     }, { threshold: 0.3 });
     watcher.observe(stage);

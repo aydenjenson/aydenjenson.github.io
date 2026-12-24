@@ -227,7 +227,7 @@ function buildGrades(site, media, projects, rawProjects) {
     const project = owner && !owner.hidden ? owner : null;
     const extra = owner ? rest.slice(owner.slug.length + 1) : rest;
     const named = extra.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
-    return { ...pair, project, label: named || owner.title };
+    return { ...pair, project, label: site.home.gradeLabels?.[pair.name] || named || owner.title }; // gradeLabels: Ayden's own wording for one pair
   });
 }
 

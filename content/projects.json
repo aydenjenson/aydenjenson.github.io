@@ -70,7 +70,6 @@
     },
     {
       "slug": "allstar-nutrition-giveaway",
-      "play": "click",
       "title": "Allstar Nutrition & Mankato Partners - Social Media Giveaway",
       "kind": "Social Media Giveaway",
       "category": "brand",
@@ -263,7 +262,6 @@
     },
     {
       "slug": "super-bowl-lix",
-      "play": "click",
       "title": "Super Bowl LIX - Through My Lens",
       "kind": "Travel Film",
       "category": "creative",
@@ -280,7 +278,6 @@
     },
     {
       "slug": "fresh-air",
-      "play": "click",
       "title": "Fresh Air - Travel",
       "kind": "Short Film",
       "category": "creative",
@@ -333,7 +330,6 @@
       "inquiries": false,
       "year": 2024,
       "youtube": "https://www.youtube.com/watch?v=dFlz4SUGXdE",
-      "openingPlays": true,
       "date": "2024-11-12",
       "published": "2024-11-12T11:08:45-08:00",
       "duration": 316,
@@ -359,7 +355,6 @@
     },
     {
       "slug": "new-ulm-roll-in",
-      "play": "click",
       "title": "New Ulm Roll In",
       "kind": "Event Film",
       "category": "creative",
@@ -409,7 +404,6 @@
     },
     {
       "slug": "bison-in-the-snow",
-      "play": "click",
       "title": "Bison in the Snow",
       "kind": "Nature Film",
       "category": "creative",

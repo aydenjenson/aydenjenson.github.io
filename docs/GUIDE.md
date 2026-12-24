@@ -19,8 +19,8 @@ Ask Claude: **"Start the preview."** The site opens in the Browser pane inside t
 ## What you have
 
 - A complete site: Home, Video, a page for each of 16 projects, Photo, Services, About, Contact, and a short Privacy page linked in the footer. (The menu says Video and Photo, as you asked. The page addresses still end in `/work/` and `/photography/`.)
-- 19 of your films play straight from the site. Most start silent, with a speaker button for sound; five wait for the play button (Super Bowl LIX, New Ulm Roll In, Allstar Nutrition Giveaway, Fresh Air, and Bison in the Snow). The other 5 play from YouTube when the visitor presses play.
-- 11 projects have a silent preview loop that plays on hover. The other 12 show a still until you add a loop (see "Adding motion").
+- 19 of your films play straight from the site. They all start by themselves without sound; click the picture or the speaker and the film starts over with sound. The other 5 are on YouTube: a silent preview plays behind the play button, and pressing play opens the YouTube film.
+- Every project except the TrayAye music video has a silent preview loop. It plays by itself wherever that project is on screen: the home page, the Video page, the Services examples, the showreel on the About page, and "Next film" at the bottom of a film's page. Off screen it stops, so phones don't load everything at once.
 - 76 photos, the ones you kept, grouped by matching color palettes: golden sunsets first, black and white last. The photos you didn't keep are hidden, not deleted.
 - Search setup for "videographer / cinematographer in Mankato, MN": page titles, descriptions, a Services page, a sitemap and the structured data Google reads.
 - No monthly cost. Hosting is free on GitHub Pages. You keep paying only for the domain at Namecheap.
@@ -41,8 +41,8 @@ Ask Claude: **"Start the preview."** The site opens in the Browser pane inside t
 **Which projects show up where**
 
 - **The six titles over the reel** are a list you choose. Right now: Spec Ad - SCHEELS, Smokes & Oak 2026, Western Fest Stampede Rodeo, Reborn Legacy Tattoo, Iron Alliance, Dylan + Riley. To change it, tell Claude "put ____ on the home page instead of ____".
-- A title only plays footage when that project has a preview loop. Super Bowl LIX and a few others don't have one yet, so they open as a still picture that drifts slowly (see "Adding motion").
-- **The "Selected Work" cards** further down the home page are the six you picked, in your order (`workProjects` in `site.json`). They sit in even rows, two to a row, and come up from dark as you scroll, like someone turning up a light. Click one and its picture grows into the film's page; go back and it shrinks into its place again.
+- A title only plays footage when that project has a preview loop. The TrayAye music video doesn't have one yet, so it would open as a still picture that drifts slowly (see "Adding motion").
+- **The "Selected Work" cards** further down the home page are the six you picked, in your order (`workProjects` in `site.json`). They sit in even rows, two to a row (on a phone, one under the other at full width, with the vertical ones trimmed a little at the top and bottom), and come up from dark as you scroll, like someone turning up a light. Each one has a still film border over it, like an old Super 8 frame. Click one and its picture grows into the film's page; go back and it shrinks into its place again.
 - **Everything else** is on the Video page. It shows one project at a time: one film fills the screen, and the list of titles moves through the middle while the film behind them changes. On a computer, rest the mouse low on the list and it scrolls on by itself; rest it high and it scrolls back; the middle stays still so you can click. The title in the middle, the one that is playing, is bold. On a phone you drag the list with a finger. The buttons at the bottom filter the list. Click a title and the list turns into that film on the spot. **All films** under the film, the Esc key, or the Back button brings the list back where it was. You can also pull the film down with a finger, or scroll up on a computer. Sound is a small speaker, with a line through it while the film is silent.
 - **No numbers.** The "01", "02" labels and the photo counts are gone, as you asked. The only numbers left do a job: the "01 / 76" counter when a photo is open full screen, the length of the reel, and the year and length on each project page.
 
@@ -50,8 +50,8 @@ Ask Claude: **"Start the preview."** The site opens in the Browser pane inside t
 
 Under "Selected Work" on the home page there is one frame with a line across it. Left of the line is the frame before your grade, right of it the finished grade. Visitors drag the line. The list beside it switches to another frame.
 
-- Seven of the eight frames are real, with your ungraded footage on the left: SCHEELS, Seraphim Studios, Western Fest Rodeo, Reborn Legacy Tattoo, Dirt Bike, Smokes and Oak, and Fresh Air.
-- **One is a stand-in: Haircut.** Its "before" was made from the finished frame. Send the flat clip and Claude swaps it.
+- Six of the seven frames are real, with your ungraded footage on the left: SCHEELS, Western Fest Rodeo, Reborn Legacy Tattoo, Dirt Bike, Smokes and Oak, and Fresh Air.
+- **One is a stand-in: Seraphim Studios (the haircut).** Its "before" was made from the finished frame. Send the flat clip and Claude swaps it.
 - **To add or replace a frame, send two pictures of the same frame:** one exported with your grade turned off and one with it on, the same size. Any still format works. Tell Claude which project it is from.
 - You picked these frames on 2026-12-23. The old ones are kept on this PC, off the site.
 
@@ -189,10 +189,10 @@ Cutting preview loops and making web-sized copies of films. These need the origi
 
 ## Adding motion: preview loops
 
-A preview loop is an 8 to 10 second silent clip. It is what plays when someone hovers a project, and behind your name on the home page.
+A preview loop is an 8 to 10 second silent clip. It is what plays wherever a project is shown, and behind your name on the home page.
 
-These 7 projects don't have one yet and show a still instead:
-Mark44, Gigli Yoga, Gigli Legacy Cup, Super Bowl LIX, New Ulm Roll In, the TrayAye music video, and one wedding (Justin + Veronica).
+Only one project doesn't have one yet and shows a still instead:
+the TrayAye music video. Its original file has not been found.
 
 All six titles on the home page have loops now. Dylan + Riley plays the first 30 seconds of the film without sound, on the home page and on its own page. Pressing play there opens the whole film from YouTube.
 
@@ -243,7 +243,7 @@ All three are loaded from your own site. Nobody else's server is contacted for a
 - **"Director"** was added to the role on: Spec Ad - SCHEELS, Reborn Legacy Tattoo, Seraphim Studios, the Allstar Nutrition giveaway, OxCB, both music videos, and Justin + Veronica. Say if any should not have it.
 - **Services page.** "How It Works" and "Common questions" are removed, as you asked. The title, the description, and the text for Brand Films, Commercials, and Social Media are the ones you picked on November 18. The text in the Photography row is still my draft.
 - **Commas.** Every list on the site is now written "x, y, and z", with a comma before "and" (or "&"), as you asked. A place name is not a list, so "Based in Mankato, Minnesota and open to travel." has no comma after Minnesota. Tell Claude if you spot one that was missed.
-- **Your 2025 Showreel** is on the About page, right under your bio. It plays when someone presses play, never by itself.
+- **Your 2025 Showreel** is on the About page, right under your bio. The silent clip from your home page plays behind the button (that clip is a stand-in, not cut from the reel). Pressing play opens the real reel from YouTube.
 - **"Worked With" list** on the About page. It is your list: Seraphim Studios, Reborn Legacy Tattoo, Gigli, Allstar Nutrition, Body Art Nutrition, Hewitt Docks, Breek Arms, Wingert Land Services, Clix Gaming, Minnesota State University, Mankato, and HOTWORX. Being tried: all of them show their own logo in white, except Seraphim Studios, which is black and white with its shading. Reborn Legacy is only the RL letters. A new name shows as text until there is a clean logo file for it. Three of the names open their project page (Seraphim Studios, Reborn Legacy Tattoo, and Allstar Nutrition). Tell me a name to add or remove at any time. I confirm every link with you before adding it.
 - **Bio.** A short placeholder, written on November 17. A proper one is waiting on your answers to the interview questions (number 31 in `review/QUESTIONNAIRE.md`).
 - **About portrait** is the one from your old site at the size Adobe offers (about 1200 pixels). A full-size original will look sharper.

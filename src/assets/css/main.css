@@ -657,7 +657,8 @@ a:hover .brackets, a:focus-visible .brackets { opacity: 1; transform: none; }
    to fill the whole width; on 2026-12-22 Ayden asked for it smaller, centered
    and without the capitals. The 12.7 is a little more than the tagline's width
    in ems (of the longer line he had first), so it shrinks just enough to fit the narrowest phones. */
-.statement { padding: clamp(56px, 10vh, 120px) var(--pad) clamp(48px, 8vh, 96px); }
+/* It overlaps the end of the footage by 2px. On an iPhone the dark layer over the footage can stop a hair short of it, which left a bright line there (Ayden saw it, 2026-12-24). */
+.statement { position: relative; z-index: 1; margin-top: -2px; background: var(--bg); padding: clamp(56px, 10vh, 120px) var(--pad) clamp(48px, 8vh, 96px); }
 .statement__text {
   font-family: var(--serif);
   font-size: min(calc(clamp(42px, 5vw, 84px) * var(--serif-k)), calc((100vw - var(--pad) * 2) / 12.7));
@@ -689,7 +690,20 @@ a:hover .brackets, a:focus-visible .brackets { opacity: 1; transform: none; }
 .card__media { position: relative; overflow: hidden; aspect-ratio: var(--r); background: var(--bg-2); }
 .card__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 /* Light: a film comes up out of the dark with the scroll (home.js sets --light) */
-.card__media :is(img, video) { filter: var(--light, none); }
+.card__media :is(img, video), .gate::before { filter: var(--light, none); }
+/* The film border (src/lib/gate.js): it lies over the picture and never takes a click.
+   The faint burn of light on its left edge comes up with the picture. */
+.gate { position: absolute; inset: 0; pointer-events: none; }
+.gate::before {
+  content: ""; position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 5% 15% at var(--left) 67%, rgba(255, 158, 70, 0.7), transparent),
+    radial-gradient(ellipse 11% 28% at var(--left) 68%, rgba(236, 98, 26, 0.5), transparent),
+    linear-gradient(to right, rgba(255, 138, 60, 0.42) var(--left), transparent calc(var(--left) + 1.6%));
+}
+.gate__edge { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--bg); stroke: var(--bg); stroke-opacity: 0.4; stroke-width: 20; }
+.gate__edge--phone { display: none; }
+.card .brackets { inset: 58px; }
 .card__title { margin-top: 14px; font-family: var(--serif); font-weight: 400; font-size: calc(clamp(22px, 2.1vw, 34px) * var(--serif-k)); line-height: 1.1; letter-spacing: -0.01em; text-wrap: balance; }
 .card__kind { margin-top: 5px; color: var(--fg-dim); }
 
@@ -707,7 +721,7 @@ a:hover .brackets, a:focus-visible .brackets { opacity: 1; transform: none; }
 /* A small picture that opens up at the end of the row on hover. Its space is
    always reserved, so nothing in the row shifts, and it never follows the pointer. */
 .svc__thumb {
-  align-self: center; display: block; overflow: hidden;
+  position: relative; align-self: center; display: block; overflow: hidden;
   width: clamp(96px, 10vw, 168px); aspect-ratio: 16 / 9; border-radius: 999px;
   clip-path: inset(0 0 0 100% round 999px);
   transition: clip-path var(--move) var(--ease-move);
@@ -987,7 +1001,7 @@ html:not(.js) .film__line > :not(.film__back) { display: none; }
 .next { display: grid; grid-template-columns: minmax(0, 1fr) 288px; gap: 28px; align-items: end; margin-top: 120px; padding-top: 28px; border-top: 1px solid var(--line); }
 .next__text .label { display: block; margin-bottom: 12px; }
 .next__title { display: block; font-family: var(--serif); font-size: calc(clamp(38px, 4vw, 66px) * var(--serif-k)); line-height: 1.05; letter-spacing: -0.015em; text-wrap: balance; }
-.next__media { display: block; overflow: hidden; aspect-ratio: var(--ar); background: var(--bg-2); }
+.next__media { position: relative; display: block; overflow: hidden; aspect-ratio: var(--ar); background: var(--bg-2); }
 .next__media--portrait { width: 62%; justify-self: end; }
 .next__img { width: 100%; height: 100%; object-fit: cover; }
 
@@ -1252,6 +1266,14 @@ html:not(.js) .film__line > :not(.film__back) { display: none; }
 
   .selected__rows, .selected__row { display: grid; gap: 40px; }
   .card--portrait { width: 62%; }
+  /* On a phone an upright film fills the width, trimmed to 4:5 (Ayden's pick, 2026-12-24) */
+  @media (max-width: 640px) {
+    .card--portrait { width: auto; }
+    .card--portrait .card__media { aspect-ratio: 4 / 5; }
+    .gate--two { --left: var(--left-phone) !important; }
+    .gate--two .gate__edge { display: none; }
+    .gate--two .gate__edge--phone { display: block; }
+  }
 
   .svc__link { grid-template-columns: minmax(0, 1fr) auto; }
   .svc__summary { grid-column: 1 / span 2; grid-row: 2; }

@@ -60,7 +60,7 @@ export function aboutPage(ctx) {
     ${reel ? html`
     <div class="about__col about__col--reel">
       <h2 class="label">${esc(reel.title)}</h2>
-      <div class="about__reel" data-film data-mode="youtube" data-reveal>
+      <div class="about__reel" data-film data-mode="youtube"${reel.loop ? ` data-opening="${esc(reel.loop.hd || reel.loop.sd)}" data-opening-sd="${esc(reel.loop.sd || reel.loop.hd)}"` : ''} data-reveal>
         ${posterImg(reel, { cls: 'film__poster', alt: `Still from ${reel.title}` })}
         <div class="film__embed" data-film-embed data-yt="${esc(reel.ytId)}" data-title="${esc(reel.title)}"></div>
         <button class="film__play" type="button" data-film-play aria-label="Play ${esc(reel.title)}">

@@ -8,14 +8,15 @@
 //             and starts with sound. With "quietStart": 8.78 the silent playing
 //             begins at that second, and turning the sound on starts it from the top.
 //   "youtube" the film lives on YouTube. The page shows the poster and a play
-//             button; pressing it loads the normal YouTube player. Nothing is
+//             button, with the project's silent loop playing behind it when
+//             there is one; pressing it loads the normal YouTube player. Nothing is
 //             ever drawn on top of the YouTube player (their terms require that).
 //
 // The Video page (assets/js/work.js) fetches this page and shows everything
 // inside [data-film-page] in place, so the list can become the film. Keep that
 // wrapper around the whole page.
 import { esc, html, clock, linkify } from '../lib/html.js';
-import { chars, titleText, projectAttrs, posterImg, picture, cta, ARROW, ARROW_LEFT, SPEAKER } from './components.js';
+import { chars, titleText, projectAttrs, posterImg, loopVideo, picture, cta, ARROW, ARROW_LEFT, SPEAKER } from './components.js';
 import { breadcrumbLd, videoLd } from '../lib/seo.js';
 import { youtubeWatchUrl } from '../lib/youtube.js';
 
@@ -25,8 +26,8 @@ export function filmPage(ctx, p) {
   const next = ctx.projects[(i + 1) % ctx.projects.length];
   const mode = p.film ? 'file' : 'youtube';
   const waits = mode === 'file' && p.play === 'click';
-  // "openingPlays": true on a YouTube film: its silent loop plays behind the play button.
-  const opening = mode === 'youtube' && p.openingPlays ? (p.loop?.hd || p.loop?.sd) : '';
+  // A YouTube film's silent loop (when it has one) plays behind the play button.
+  const opening = mode === 'youtube' ? (p.loop?.hd || p.loop?.sd || '') : '';
   const button = html`
       <button class="film__play" type="button" data-film-play aria-label="Play ${esc(p.title)}">
         <span class="film__play-icon" aria-hidden="true"></span>
@@ -109,7 +110,7 @@ export function filmPage(ctx, p) {
         <span class="label">Next film</span>
         <span class="next__title">${titleText(next.title)}</span>
       </span>
-      <span class="next__media next__media--${next.orientation}" data-grow style="--ar:${next.orientation === 'portrait' ? 0.8 : (next.poster.width / next.poster.height).toFixed(4)}">${posterImg(next, { cls: 'next__img' })}</span>
+      <span class="next__media next__media--${next.orientation}" data-grow style="--ar:${next.orientation === 'portrait' ? 0.8 : (next.poster.width / next.poster.height).toFixed(4)}">${posterImg(next, { cls: 'next__img' })}${loopVideo(next, { mode: 'view' })}</span>
     </a>
   </div>
 </article>

@@ -2,7 +2,7 @@
 // and preview loops. (There is deliberately no label that follows the
 // pointer: Ayden does not want one.) Page-specific code lives in
 // home.js, work.js, film.js, photos.js and contact.js and is loaded on demand.
-import { $, $$, lerp, clamp, wait, reduced, finePointer, saveData, ticker, playLoop, stopLoop } from './util.js';
+import { $, $$, lerp, clamp, wait, reduced, finePointer, saveData, ticker, playLoop, stopLoop, watchLoops } from './util.js';
 
 const html = document.documentElement;
 const page = document.body.dataset.page;
@@ -187,13 +187,7 @@ function initParallax() {
 
 function initLoops() {
   // "view" loops play while they are on screen.
-  const viewLoops = $$('video[data-loop-video="view"]');
-  if (viewLoops.length && 'IntersectionObserver' in window && !reduced && !saveData) {
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => (entry.isIntersecting ? playLoop(entry.target) : stopLoop(entry.target)));
-    }, { threshold: 0.35 });
-    viewLoops.forEach((v) => io.observe(v));
-  }
+  watchLoops();
 
   // "hover" loops play while the pointer (or keyboard focus) is on their link.
   if (saveData) return;

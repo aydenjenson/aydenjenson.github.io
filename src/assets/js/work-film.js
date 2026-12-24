@@ -20,7 +20,7 @@
 // While something moves, <html> has .is-morphing (main.css, end of section 8):
 // the list lies fixed over the film page. The titles, the film's frame and the
 // picture are moved with element.animate(); nothing is left behind at the end.
-import { $, $$, wait, reduced, saveData } from './util.js';
+import { $, $$, wait, reduced, saveData, watchLoops } from './util.js';
 import { setupFilm } from './film.js';
 
 const html = document.documentElement;
@@ -190,7 +190,9 @@ export function initWorkFilm(hooks) {
     root.after(page);
     window.scrollTo({ top: 0, behavior: 'instant' });
     if (scrolled) go(stage, { transform: [`translateY(${-scrolled}px)`, 'none'] }, { duration: 350, easing: LAND });
-    const stop = setupFilm(film, { play: false });
+    const stopFilm = setupFilm(film, { play: false });
+    const stopLoops = watchLoops(page); // the next film's preview, at the bottom of the page
+    const stop = () => { stopLoops(); stopFilm(); };
     open = { item, page, film, stop, title, under: null };
     if (video) video.preload = 'auto';
 
