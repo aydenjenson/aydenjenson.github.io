@@ -338,7 +338,8 @@
       "role": "Cinematographer, Editor, Colorist",
       "camera": "Fujifilm X-T3, Fujifilm X-H2",
       "credits": [
-        { "label": "B Camera/Drone Operator", "value": "Jesse Yeakle" }
+        { "label": "B Camera", "value": "Jesse Yeakle" },
+        { "label": "Drone Operator", "value": "Jesse Yeakle" }
       ]
     },
     {
