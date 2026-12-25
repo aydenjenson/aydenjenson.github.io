@@ -8,9 +8,12 @@
 // root of width x height), and the border is about 3 to 4.5% of a 4:3 picture.
 //
 // To make every border thinner or thicker, change THICKNESS: 0.5 is half as thick.
+// To make the edge rougher or smoother, change ROUGH: 1 is how it was at first, which
+// Ayden found too rough; 0 is a clean line.
 
 const SIZE = 10000;
 const THICKNESS = 1;
+const ROUGH = 0.55;
 const BORDER = { left: 390, right: 485, top: 300, bottom: 380 };
 const CORNERS = { tl: 430, tr: 390, br: 820, bl: 480 }; // the bottom right is the roundest
 const STEP = 45;                                    // distance between two points of the edge
@@ -78,7 +81,7 @@ function outline(w, h, rnd) {
       const off = Math.abs(p.at * p.len - k.at) / k.half;
       if (off < 1) d += k.deep * (1 - off ** 2);
     }
-    return [Math.round(p.x + p.nx * d), Math.round(p.y + p.ny * d)];
+    return [Math.round(p.x + p.nx * d * ROUGH), Math.round(p.y + p.ny * d * ROUGH)];
   });
   let [px, py] = rough[0];
   let path = `M${px} ${py}l`;
@@ -86,8 +89,37 @@ function outline(w, h, rnd) {
   return `${path}z`;
 }
 
-/** Where the opening starts on the left, as a share of the width: the light burn sits on that edge. */
-export const gateLeft = (ratio) => `${((BORDER.left * THICKNESS) / (SIZE * Math.sqrt(ratio)) * 100).toFixed(2)}%`;
+// The trace of warm light, one place per card in the order they stand on the page, so
+// no two neighbors have it in the same spot (Ayden's request, 2026-12-24). `at` is how
+// far along that side the small spot sits: from the top, or from the left.
+const BURNS = [
+  { side: 'left', at: 0.67 },
+  { side: 'right', at: 0.28 },
+  { side: 'top', at: 0.7 },
+  { side: 'left', at: 0.24 },
+  { side: 'bottom', at: 0.3 },
+  { side: 'right', at: 0.62 },
+];
+const BURN = { deep: 250, long: 620, strip: 130 }; // same units as the border
+const INSET = 0.01;                                // main.css keeps the light 1% inside the card
+
+/** The warm light for the card at this place in the row of cards, as a CSS background. */
+export function burn(ratio, index) {
+  const { side, at } = BURNS[index % BURNS.length];
+  const w = SIZE * Math.sqrt(ratio), h = SIZE / Math.sqrt(ratio);
+  const upright = side === 'left' || side === 'right';
+  const [across, along] = (upright ? [w, h] : [h, w]).map((n) => n * (1 - 2 * INSET));
+  const pc = (n) => `${(n * 100).toFixed(2)}%`;
+  const edge = (BORDER[side] * THICKNESS) / across - INSET / (1 - 2 * INSET); // from that side to the opening
+  const far = side === 'right' || side === 'bottom';
+  const spot = pc(far ? 1 - edge : edge);
+  const size = [pc(BURN.deep / across), pc(BURN.long / along)];
+  const place = [spot, pc(at)];
+  if (!upright) { size.reverse(); place.reverse(); }
+  const inward = { left: 'right', right: 'left', top: 'bottom', bottom: 'top' }[side];
+  return `radial-gradient(ellipse ${size.join(' ')} at ${place.join(' ')},rgba(255,158,70,.5),transparent),`
+    + `linear-gradient(to ${inward},rgba(255,138,60,.22) ${pc(edge)},transparent ${pc(edge + BURN.strip / across)})`;
+}
 
 /** The border for one picture: `ratio` is its width over its height. */
 export function filmGate(ratio, seed, cls = '') {

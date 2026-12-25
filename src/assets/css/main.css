@@ -687,22 +687,24 @@ a:hover .brackets, a:focus-visible .brackets { opacity: 1; transform: none; }
 .selected__row { display: flex; gap: 20px; }
 .card { flex: var(--r) 1 0; min-width: 0; }
 .card__link { display: block; }
-.card__media { position: relative; overflow: hidden; aspect-ratio: var(--r); background: var(--bg-2); }
+.card__media { position: relative; overflow: hidden; aspect-ratio: var(--r); background: var(--bg); }
 .card__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 /* Light: a film comes up out of the dark with the scroll (home.js sets --light) */
-.card__media :is(img, video), .gate::before { filter: var(--light, none); }
-/* The film border (src/lib/gate.js): it lies over the picture and never takes a click.
-   The faint burn of light on its left edge comes up with the picture. */
+.card__media :is(img, video) { filter: var(--light, none); }
+/* The film border (src/lib/gate.js): an old Super 8 gate, with a soft roughness and a trace of
+   warm light on one edge, in a different place on each card, that comes up with the picture. The film stops just inside
+   the border's outer edge: when it ran all the way out, a hairline of video showed there
+   on Ayden's iPhone. A clean, straight border was tried on 2026-12-24 (commit 8fbfaef). */
+.card__film { position: absolute; inset: 1%; overflow: hidden; background: var(--bg-2); }
 .gate { position: absolute; inset: 0; pointer-events: none; }
 .gate::before {
-  content: ""; position: absolute; inset: 0;
-  background:
-    radial-gradient(ellipse 5% 15% at var(--left) 67%, rgba(255, 158, 70, 0.7), transparent),
-    radial-gradient(ellipse 11% 28% at var(--left) 68%, rgba(236, 98, 26, 0.5), transparent),
-    linear-gradient(to right, rgba(255, 138, 60, 0.42) var(--left), transparent calc(var(--left) + 1.6%));
+  content: ""; position: absolute; inset: 1%; filter: var(--light, none);
+  background: var(--burn);
 }
 .gate__edge { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--bg); stroke: var(--bg); stroke-opacity: 0.4; stroke-width: 20; }
 .gate__edge--phone { display: none; }
+/* Fresh Air has a film border inside its own footage ("ownBorder" in projects.json): zoomed in just enough to hide it */
+.card__film--zoom :is(img, video) { scale: 1.065; }
 .card .brackets { inset: 58px; }
 .card__title { margin-top: 14px; font-family: var(--serif); font-weight: 400; font-size: calc(clamp(22px, 2.1vw, 34px) * var(--serif-k)); line-height: 1.1; letter-spacing: -0.01em; text-wrap: balance; }
 .card__kind { margin-top: 5px; color: var(--fg-dim); }
@@ -1270,9 +1272,14 @@ html:not(.js) .film__line > :not(.film__back) { display: none; }
   @media (max-width: 640px) {
     .card--portrait { width: auto; }
     .card--portrait .card__media { aspect-ratio: 4 / 5; }
-    .gate--two { --left: var(--left-phone) !important; }
+    /* The films run from one side of the screen to the other; the text keeps its place */
+    .selected__rows { padding-inline: 0; }
+    .selected { overflow-x: clip; }
+    .selected .card__media { margin-inline: -2%; }   /* the border is the page's own color, so its outer part can sit off the screen */
+    .gate--two::before { background: var(--burn-phone); }
     .gate--two .gate__edge { display: none; }
     .gate--two .gate__edge--phone { display: block; }
+    .selected .card :is(.card__title, .card__kind) { margin-inline: var(--pad); }
   }
 
   .svc__link { grid-template-columns: minmax(0, 1fr) auto; }
@@ -1407,6 +1414,14 @@ html:not(.js) .film__line > :not(.film__back) { display: none; }
   .form > .field--half { grid-column: 1 / -1; }
   .field textarea { min-height: 84px; }
   .contact { padding-bottom: 40px; }
+}
+
+/* The very smallest phones (320px): the email and the logos did not fit beside each other,
+   and the page could slide sideways. Wider phones are not affected. */
+@media (max-width: 345px) {
+  .footer__grid { column-gap: 6px; }
+  .footer__col--social .social { gap: 0; }
+  .footer__col--social .social__link { width: 34px; }
 }
 
 @media (max-width: 600px) {

@@ -5,9 +5,9 @@
 //   hover a title   a blurred strip of that project slides in from the side the title is on
 //   click a title   the project opens full screen, sharpens and plays; the title becomes "See project"
 //   click the name  back to the reel
+import { filmGate, burn } from '../lib/gate.js';
 import { esc, html, clock } from '../lib/html.js';
 import { chars, spread, titleText, socialLinks, projectAttrs, posterImg, loopVideo, picture, sectionHead, cta, gradeSection, ARROW } from './components.js';
-import { filmGate, gateLeft } from '../lib/gate.js';
 import { businessLd, personLd, websiteLd } from '../lib/seo.js';
 
 // The hero is a grid of 3 columns x 2 rows; each cell holds one title.
@@ -17,11 +17,11 @@ const HERO_TITLES = 6;
 const CARDS = 6;
 
 /** The film border over a card. An upright film has a second one for phones, where its card is trimmed to 4:5 (main.css). */
-const gate = (p) => {
+const gate = (p, i) => {
   const r = Number((p.poster.width / p.poster.height).toFixed(4));
   return p.orientation === 'portrait'
-    ? `<span class="gate gate--two" style="--left:${gateLeft(r)};--left-phone:${gateLeft(0.8)}" aria-hidden="true">${filmGate(r, p.slug)}${filmGate(0.8, p.slug, 'gate__edge--phone')}</span>`
-    : `<span class="gate" style="--left:${gateLeft(r)}" aria-hidden="true">${filmGate(r, p.slug)}</span>`;
+    ? `<span class="gate gate--two" style="--burn:${burn(r, i)};--burn-phone:${burn(0.8, i)}" aria-hidden="true">${filmGate(r, p.slug)}${filmGate(0.8, p.slug, 'gate__edge--phone')}</span>`
+    : `<span class="gate" style="--burn:${burn(r, i)}" aria-hidden="true">${filmGate(r, p.slug)}</span>`;
 };
 
 /** Image shown for a project before its loop plays: the loop's first frame, else its poster. */
@@ -104,9 +104,11 @@ export function homePage(ctx) {
     <article class="card card--${p.orientation}" style="--r:${(p.poster.width / p.poster.height).toFixed(4)}">
       <a class="card__link" href="${p.url}" ${projectAttrs(p)}>
         <div class="card__media" data-light data-grow>
-          ${posterImg(p, { cls: 'card__img' })}
-          ${loopVideo(p, { mode: 'view' })}
-          ${gate(p)}
+          <div class="card__film${p.ownBorder ? ' card__film--zoom' : ''}">
+            ${posterImg(p, { cls: 'card__img' })}
+            ${loopVideo(p, { mode: 'view' })}
+          </div>
+          ${gate(p, cards.indexOf(p))}
           <span class="brackets" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         </div>
         <h3 class="card__title">${titleText(p.title)}</h3>

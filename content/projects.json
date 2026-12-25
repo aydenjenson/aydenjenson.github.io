@@ -278,6 +278,7 @@
     },
     {
       "slug": "fresh-air",
+      "ownBorder": true,
       "title": "Fresh Air - Travel",
       "kind": "Short Film",
       "category": "creative",
