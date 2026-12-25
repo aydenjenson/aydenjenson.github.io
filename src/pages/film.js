@@ -42,7 +42,7 @@ export function filmPage(ctx, p) {
   const notes = (p.credits || []).filter((x) => x.label === 'Note');
   const groups = [
     [p.role && ['Role', p.role.split(/,\s*/).map(esc).join('<br>')]],
-    [p.client && ['Client', p.client.split(' | ').map(linkify).join('<br>')], ...people.map((x) => [esc(x.label), linkify(x.value)])],
+    [p.client && ['Client', p.client.split(' | ').map(linkify).join('<br>')], ...people.map((x) => [esc(x.label).replaceAll('/', '/<wbr>'), linkify(x.value)])],
     [
       ['Type', esc(p.kind)],
       p.camera && ['Camera', esc(p.camera)],

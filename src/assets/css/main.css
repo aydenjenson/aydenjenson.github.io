@@ -1299,7 +1299,8 @@ html:not(.js) .film__line > :not(.film__back) { display: none; }
   .film__title { font-size: calc(42px * var(--serif-k)); }
   .film__intro p { margin: 14px 0 0; }
   .credits { gap: 10px; margin-top: 44px; }
-  .credits > div { grid-template-columns: 38% 1fr; column-gap: 16px; }
+  .credits > div { grid-template-columns: 96px 1fr; column-gap: 16px; }
+  .credits dt { text-align: left; }   /* one left edge with the title and the links (Ayden, 2026-12-25) */
   .credits dd { font-size: 18px; }
   .film__note { margin: 40px 0 0; text-align: left; }
   .film__links { justify-content: flex-start; margin-top: 32px; }

@@ -40,7 +40,7 @@ Ask Claude: **"Start the preview."** The site opens in the Browser pane inside t
 
 **Which projects show up where**
 
-- **The six titles over the reel** are a list you choose. Right now: Spec Ad - SCHEELS, Smokes & Oak 2026, Western Fest Stampede Rodeo, Reborn Legacy Tattoo, Iron Alliance, Dylan + Riley. To change it, tell Claude "put ____ on the home page instead of ____".
+- **The six titles over the reel** are a list you choose. Right now: Spec Ad - SCHEELS, Smokes & Oak 2026, Western Fest Stampede Rodeo, Reborn Legacy Tattoo, Iron Alliance, Evergreen, Colorado Wedding. To change it, tell Claude "put ____ on the home page instead of ____".
 - A title only plays footage when that project has a preview loop. The TrayAye music video doesn't have one yet, so it would open as a still picture that drifts slowly (see "Adding motion").
 - **The "Selected Work" cards** further down the home page are the six you picked, in your order (`workProjects` in `site.json`). They sit in even rows, two to a row (on a phone, one under the other across the whole screen, with the vertical ones trimmed a little at the top and bottom), and come up from dark as you scroll, like someone turning up a light. Each one has a still film border over it, like an old Super 8 frame, with a faint trace of warm light that sits in a different place on each one. Click one and its picture grows into the film's page; go back and it shrinks into its place again.
 - **Everything else** is on the Video page. It shows one project at a time: one film fills the screen, and the list of titles moves through the middle while the film behind them changes. On a computer, rest the mouse low on the list and it scrolls on by itself; rest it high and it scrolls back; the middle stays still so you can click. The title in the middle, the one that is playing, is bold. On a phone you drag the list with a finger. The buttons at the bottom filter the list. Click a title and the list turns into that film on the spot. **All films** under the film, the Esc key, or the Back button brings the list back where it was. You can also pull the film down with a finger, or scroll up on a computer. Sound is a small speaker, with a line through it while the film is silent.
@@ -194,7 +194,7 @@ A preview loop is an 8 to 10 second silent clip. It is what plays wherever a pro
 Only one project doesn't have one yet and shows a still instead:
 the TrayAye music video. Its original file has not been found.
 
-All six titles on the home page have loops now. Dylan + Riley plays the first 30 seconds of the film without sound, on the home page and on its own page. Pressing play there opens the whole film from YouTube.
+All six titles on the home page have loops now. Evergreen, Colorado Wedding plays the first 30 seconds of the film without sound, on the home page and on its own page. Pressing play there opens the whole film from YouTube.
 
 I searched this PC and the Passport drive for these and did not find them, so they are most likely in your Google Drive.
 
