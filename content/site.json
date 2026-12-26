@@ -14,7 +14,7 @@
   },
 
   "contact": {
-    "email": "aydenjensonmedia@gmail.com",
+    "email": "contact@aydenjenson.com",
     "phone": "",
     "responseTime": "I usually reply within a day or two."
   },
@@ -79,6 +79,7 @@
     ],
     "hiddenGrades": ["02-seraphim-studios", "06-the-beauty-of-color-grading-golden-hour"],
     "gradeLabels": { "08-haircut": "Seraphim Studios" },
+    "gradeLinks": { "08-haircut": "seraphim-studios" },
     "gradeHeading": "Color Grading Showcase",
     "gradeText": "Color is what can make or break a video. Drag the line across the frame to compare the original footage with my finished look.",
     "servicesHeading": "What I Do",

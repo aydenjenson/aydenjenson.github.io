@@ -40,7 +40,11 @@ export const ticker = {
 /** Start a silent preview loop (the file is fetched the first time). */
 export function playLoop(video) {
   if (!video) return;
-  if (!video.getAttribute('src')) video.src = video.dataset.src;
+  if (!video.getAttribute('src')) {
+    // The 1080p copy only where the picture is shown with more pixels than the 720p one has.
+    const pixels = video.clientWidth * Math.min(window.devicePixelRatio || 1, 3);
+    video.src = (pixels > 1300 && video.dataset.srcHd) || video.dataset.src;
+  }
   video.muted = true;
   const p = video.play();
   if (p && p.then) p.then(() => video.classList.add('is-playing')).catch(() => {});

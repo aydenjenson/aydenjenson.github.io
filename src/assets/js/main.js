@@ -121,6 +121,11 @@ function initNav() {
     if (open) nav.classList.remove('is-hidden');
   };
   toggle.addEventListener('click', () => setOpen(!html.classList.contains('menu-open')));
+  // A link to the page you are already on loads nothing, so the menu has to close itself.
+  menu.addEventListener('click', (event) => {
+    const a = event.target.closest('a[href]');
+    if (a && a.origin === location.origin && a.pathname === location.pathname) setOpen(false);
+  });
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && html.classList.contains('menu-open')) { setOpen(false); toggle.focus(); }
   });
@@ -181,6 +186,22 @@ function initParallax() {
       item.el.style.transform = `translate3d(0, ${item.y.toFixed(2)}px, 0)`;
     }
   });
+}
+
+/* ---------------------------------------------- pictures that wipe into view ---- */
+
+/** A picture waiting for its wipe is clipped to nothing, so to the browser's own lazy loading it is
+    never near the screen: it began to load only once it was already due, and left a black hole
+    while scrolling. Start it about a screen and a half ahead instead. */
+function initAhead() {
+  const boxes = $$('.photo, [data-reveal="clip"]').filter((box) => $('img[loading="lazy"]', box));
+  if (!boxes.length || !('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver((entries) => entries.forEach((entry) => {
+    if (!entry.isIntersecting) return;
+    io.unobserve(entry.target);
+    $$('img[loading="lazy"]', entry.target).forEach((img) => { img.loading = 'eager'; });
+  }), { rootMargin: '1400px 0px' });
+  boxes.forEach((box) => io.observe(box));
 }
 
 /* ------------------------------------------------------------ preview loops ---- */
@@ -289,7 +310,8 @@ function initGrade() {
         b.setAttribute('aria-pressed', String(b === button));
       });
       if (link) {
-        link.hidden = !d.href;
+        // Without a project the link goes, but its space stays, so the list does not jump.
+        link.toggleAttribute('data-off', !d.href);
         if (d.href) link.href = d.href;
       }
       stage.classList.add('is-loading');
@@ -326,6 +348,7 @@ initLinks();
 initNav();
 initReveal();
 initParallax();
+initAhead();
 initLoops();
 initGrade();
 boot();

@@ -61,7 +61,8 @@ ${page.noindex ? '<meta name="robots" content="noindex, follow">' : '<meta name=
 <meta name="twitter:description" content="${esc(description)}">
 <meta name="twitter:image" content="${esc(image)}">
 
-${[16, 32, 48, 192, 512].map((n) => `<link rel="icon" type="image/png" sizes="${n}x${n}" href="/favicon-${n}.png">`).join('\n')}
+<link rel="icon" href="/favicon.ico" sizes="16x16 24x24 32x32 48x48">
+${[192, 512].map((n) => `<link rel="icon" type="image/png" sizes="${n}x${n}" href="/favicon-${n}.png">`).join('\n')}
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/intertight-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/Gambarino-Regular.woff2" as="font" type="font/woff2" crossorigin>

@@ -5,7 +5,7 @@
 import { esc, html } from '../lib/html.js';
 import { chars, ARROW } from './components.js';
 
-const UPDATED = 'November 2026'; // change this when the wording below changes
+const UPDATED = 'December 2026'; // change this when the wording below changes
 
 export function privacyPage(ctx) {
   const { site } = ctx;
@@ -28,7 +28,7 @@ export function privacyPage(ctx) {
       title: 'Contact form',
       body: [
         formSends
-          ? `Messages sent through the contact form are delivered by Web3Forms. The name, email address, business name, and message you provide are used only to respond to your inquiry.`
+          ? `Messages sent through the contact form are delivered by Web3Forms. The name, email address, business name, service, and message you provide are used only to respond to your inquiry.`
           : `The contact form opens a message in your own email application. The information you send is used only to respond to your inquiry.`,
       ],
     },
@@ -49,7 +49,7 @@ export function privacyPage(ctx) {
     {
       title: 'Browser storage',
       body: [
-        `The site stores two settings in your browser for the current session: whether the opening animation has played, and your layout choice on the Work page. Neither leaves your device.`,
+        `The site remembers three things in your browser until you close the tab: whether the opening animation has played, which project you last opened, and your place in the list on the Video page. None of them leave your device.`,
       ],
     },
     {

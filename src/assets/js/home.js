@@ -59,7 +59,9 @@ function initHero() {
   function videoOf(layer, create = true) {
     let video = $('video', layer);
     if (video || !create) return video;
-    const src = (window.innerWidth >= 1100 && layer.dataset.loopHd) || layer.dataset.loop || layer.dataset.loopHd;
+    // A phone held upright shows only the middle of a wide film: the tall copy is that part, sharp.
+    const d = layer.dataset;
+    const src = (window.innerWidth / hero.clientHeight < 0.56 && d.loopTall) || d.loopHd || d.loop;
     if (!src || reduced || saveData) return null;
     video = document.createElement('video');
     video.muted = true;

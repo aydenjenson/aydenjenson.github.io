@@ -43,7 +43,7 @@ export function servicesPage(ctx) {
         <p class="service__summary" data-reveal>${esc(item.summary)}</p>
         <p class="service__body" data-reveal>${esc(item.body)}</p>
         <p data-reveal>
-          <a class="link-arrow hover-blur" href="${item.href || '/contact/'}">${chars(item.href ? 'See the photography' : `Ask about ${item.title.toLowerCase()}`)}<span class="link-arrow__icon" aria-hidden="true">${ARROW}</span></a>
+          <a class="link-arrow hover-blur" href="${item.href || `/contact/?service=${item.slug}`}">${chars(item.href ? 'See the photography' : `Ask about ${item.title.toLowerCase()}`)}<span class="link-arrow__icon" aria-hidden="true">${ARROW}</span></a>
         </p>
       </div>
       ${project ? html`

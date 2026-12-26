@@ -3,7 +3,8 @@
 // have to maintain:
 //
 //   media/loops/<project-slug>.mp4        short silent preview loop (720p)
-//   media/loops/<project-slug>-hd.mp4     optional 1080p version for the home hero
+//   media/loops/<project-slug>-hd.mp4     1080p version, wherever the picture is shown large
+//   media/loops/<project-slug>-tall.mp4   the middle of a wide film, for the home screen on an upright phone
 //   media/films/<project-slug>.mp4        full film hosted on the site (optional)
 //   media/posters/<project-slug>.jpg      still frame used before video loads
 //   media/stills/<project-slug>-1-900.webp frames under the credits on a project page
@@ -33,10 +34,9 @@ export function scanMedia(root) {
   for (const f of list(path.join(mediaDir, 'loops'))) {
     if (!f.isFile() || !/\.(mp4|webm)$/i.test(f.name)) continue;
     const base = f.name.replace(/\.(mp4|webm)$/i, '');
-    const hd = base.endsWith('-hd');
-    const slug = hd ? base.slice(0, -3) : base;
+    const [, slug, size] = base.match(/^(.+?)(?:-(hd|tall))?$/i);
     loops[slug] = loops[slug] || {};
-    loops[slug][hd ? 'hd' : 'sd'] = url('loops', f.name);
+    loops[slug][size ? size.toLowerCase() : 'sd'] = url('loops', f.name);
   }
   // First-frame images that sit next to each loop: <slug>.jpg and <slug>-sm.jpg
   for (const f of list(path.join(mediaDir, 'loops'))) {

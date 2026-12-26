@@ -5,7 +5,7 @@
 //   hover a title   a blurred strip of that project slides in from the side the title is on
 //   click a title   the project opens full screen, sharpens and plays; the title becomes "See project"
 //   click the name  back to the reel
-import { filmGate, burn } from '../lib/gate.js';
+import { filmGate, burn, inset, ROW, PHONE } from '../lib/gate.js';
 import { esc, html, clock } from '../lib/html.js';
 import { chars, spread, titleText, socialLinks, projectAttrs, posterImg, loopVideo, picture, sectionHead, cta, gradeSection, ARROW } from './components.js';
 import { businessLd, personLd, websiteLd } from '../lib/seo.js';
@@ -16,13 +16,18 @@ const HERO_TITLES = 6;
 // "Selected work" shows up to six films, two to a row.
 const CARDS = 6;
 
-/** The film border over a card. An upright film has a second one for phones, where its card is trimmed to 4:5 (main.css). */
-const gate = (p, i) => {
-  const r = Number((p.poster.width / p.poster.height).toFixed(4));
-  return p.orientation === 'portrait'
-    ? `<span class="gate gate--two" style="--burn:${burn(r, i)};--burn-phone:${burn(0.8, i)}" aria-hidden="true">${filmGate(r, p.slug)}${filmGate(0.8, p.slug, 'gate__edge--phone')}</span>`
-    : `<span class="gate" style="--burn:${burn(r, i)}" aria-hidden="true">${filmGate(r, p.slug)}</span>`;
-};
+/**
+ * The film border over a card: one drawn for its place in a row, and one for phones,
+ * where every card is as wide as the screen and an upright one is trimmed to 4:5 (main.css).
+ * `shapes` is the sum of the shapes in its row, so ROW / shapes is how tall the row is.
+ */
+const shape = (p) => p.poster.width / p.poster.height;
+const sizes = (p, shapes) => ({
+  row: [(ROW * shape(p)) / shapes, ROW / shapes],
+  phone: [PHONE, PHONE / (p.orientation === 'portrait' ? 0.8 : shape(p))],
+});
+const gateStyle = ({ row, phone }, i) => `--in:${inset(...row)};--in-phone:${inset(...phone)};--burn:${burn(...row, i)};--burn-phone:${burn(...phone, i)}`;
+const gate = (p, { row, phone }) => `<span class="gate" aria-hidden="true">${filmGate(...row, p.slug)}${filmGate(...phone, p.slug, 'gate__edge--phone')}</span>`;
 
 /** Image shown for a project before its loop plays: the loop's first frame, else its poster. */
 const still = (p) => p.loop?.still || p.poster.src;
@@ -47,11 +52,11 @@ export function homePage(ctx) {
   const hero = html`
 <section class="hero" data-hero aria-label="Featured work">
   <div class="hero__media" aria-hidden="true">
-    <div class="hero__reel" data-hero-reel data-loop="${esc(reel.loop?.sd || '')}" data-loop-hd="${esc(reel.loop?.hd || '')}">
+    <div class="hero__reel" data-hero-reel data-loop="${esc(reel.loop?.sd || '')}" data-loop-hd="${esc(reel.loop?.hd || '')}" data-loop-tall="${esc(reel.loop?.tall || '')}">
       <img class="hero__img" src="${esc(still(reel))}" alt="" fetchpriority="high" decoding="async">
     </div>
     ${heroProjects.map((p) => html`
-    <div class="hero__layer" data-hero-layer="${esc(p.slug)}" data-loop="${esc(p.loop?.sd || '')}" data-loop-hd="${esc(p.loop?.hd || '')}" data-still="${esc(still(p))}">
+    <div class="hero__layer" data-hero-layer="${esc(p.slug)}" data-loop="${esc(p.loop?.sd || '')}" data-loop-hd="${esc(p.loop?.hd || '')}" data-loop-tall="${esc(p.loop?.tall || '')}" data-still="${esc(still(p))}">
       <img class="hero__img" data-src="${esc(stillSmall(p))}" alt="" decoding="async">
     </div>`)}
     <div class="hero__dim"></div>
@@ -100,21 +105,23 @@ export function homePage(ctx) {
   <div class="selected__rows">
     ${rows.map((row) => html`
     <div class="selected__row">
-    ${row.map((p) => html`
-    <article class="card card--${p.orientation}" style="--r:${(p.poster.width / p.poster.height).toFixed(4)}">
+    ${row.map((p) => {
+    const size = sizes(p, row.reduce((sum, q) => sum + shape(q), 0));
+    return html`
+    <article class="card card--${p.orientation}" style="--r:${shape(p).toFixed(4)}">
       <a class="card__link" href="${p.url}" ${projectAttrs(p)}>
-        <div class="card__media" data-light data-grow>
+        <div class="card__media" style="${gateStyle(size, cards.indexOf(p))}" data-light data-grow>
           <div class="card__film${p.ownBorder ? ' card__film--zoom' : ''}">
             ${posterImg(p, { cls: 'card__img' })}
             ${loopVideo(p, { mode: 'view' })}
           </div>
-          ${gate(p, cards.indexOf(p))}
+          ${gate(p, size)}
           <span class="brackets" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         </div>
         <h3 class="card__title">${titleText(p.title)}</h3>
         <p class="card__kind">${esc(p.kind)} | ${p.year}</p>
       </a>
-    </article>`)}
+    </article>`; })}
     </div>`)}
   </div>
 </section>`;

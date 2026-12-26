@@ -224,7 +224,8 @@ function buildGrades(site, media, projects, rawProjects) {
     const owner = known
       .filter((p) => rest === p.slug || rest.startsWith(`${p.slug}-`))
       .sort((a, b) => b.slug.length - a.slug.length)[0] || null;
-    const project = owner && !owner.hidden ? owner : null;
+    // home.gradeLinks names the project of a pair whose file is not named after one.
+    const project = projects.find((p) => p.slug === site.home.gradeLinks?.[pair.name]) || (owner && !owner.hidden ? owner : null);
     const extra = owner ? rest.slice(owner.slug.length + 1) : rest;
     const named = extra.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
     return { ...pair, project, label: site.home.gradeLabels?.[pair.name] || named || owner.title }; // gradeLabels: Ayden's own wording for one pair
@@ -436,7 +437,7 @@ export function build() {
   // The same goes for single hidden photos, hidden projects and hidden before/after pairs.
   const hiddenFiles = [
     ...hiddenPhotos.map((id) => new RegExp(`/media/photos/${id}(-\\d+)?\\.\\w+$`)),
-    ...rawProjects.filter((r) => r.hidden).map((r) => new RegExp(`/media/(loops|films|posters|posters/thumbs|stills)/${slugify(r.slug || r.title)}(-hd|-sm|-\\d+-\\d+)?\\.\\w+$`)),
+    ...rawProjects.filter((r) => r.hidden).map((r) => new RegExp(`/media/(loops|films|posters|posters/thumbs|stills)/${slugify(r.slug || r.title)}(-hd|-tall|-sm|-\\d+-\\d+)?\\.\\w+$`)),
     ...(site.home.hiddenGrades || []).map((name) => new RegExp(`/media/grades/${name}-(after|before|before-sim)(-\\d+)?\\.\\w+$`)),
   ];
   copyDir(path.join(ROOT, 'media'), path.join(DIST, 'media'), (name, src) => !name.startsWith('.') && !/\.(md|txt)$/i.test(name)

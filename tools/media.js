@@ -3,8 +3,9 @@
 // Needs FFmpeg installed (it is: `ffmpeg -version`). No other dependencies.
 //
 //   node tools/media.js loop   <video> <project-slug> [--start 3] [--dur 8] [--hd]
-//       Silent preview loop  -> media/loops/<slug>.mp4      (720p, ~1-2 MB)
-//       with --hd also       -> media/loops/<slug>-hd.mp4   (1080p, for the home hero)
+//       Silent preview loop  -> media/loops/<slug>.mp4      (1280 wide, or 1080 x 1920 upright)
+//       a wide film also     -> media/loops/<slug>-hd.mp4   (1920 wide, where it is shown large)
+//       with --hd also       -> media/loops/<slug>-tall.mp4 (its middle, for the home screen on a phone)
 //       and a poster         -> media/posters/<slug>.jpg    (unless one exists)
 //
 //   node tools/media.js film   <video> <project-slug> [--max-mb 30]
@@ -166,20 +167,27 @@ function makeLoop(input, slug, { start, dur, hd = false, at, crop } = {}) {
   const from = start !== undefined ? Number(start) : Math.max(0, Math.min(info.duration - length, info.duration * 0.12));
   ensureDir(path.join(MEDIA, 'loops'));
 
-  const encode = (edge, crf, maxrate, name) => {
+  const encode = (edge, crf, maxrate, name, middle = '') => {
     const out = path.join(MEDIA, 'loops', name);
     run('ffmpeg', [
       '-v', 'error', '-y', '-ss', String(from), '-t', String(length), '-i', input,
-      '-an', '-vf', `${cropFilter(crop)}${scaleFilter(edge)},format=yuv420p`,
-      '-c:v', 'libx264', '-preset', 'slow', '-profile:v', 'high', '-crf', String(crf),
+      '-an', '-map', '0:v:0', '-write_tmcd', '0', '-vf', `${cropFilter(crop)}${middle}${scaleFilter(edge)},format=yuv420p`,
+      '-c:v', 'libx264', '-preset', 'slower', '-profile:v', 'high', '-crf', String(crf),
       '-maxrate', `${maxrate}k`, '-bufsize', `${maxrate * 2}k`,
       '-movflags', '+faststart', out,
     ]);
     console.log(`  loop    media/loops/${name}  (${mb(out)} MB, ${length.toFixed(1)}s from ${from.toFixed(1)}s)`);
   };
 
-  encode(1280, 27, 1800, `${slug}.mp4`);
-  if (hd) encode(1920, 24, 4500, `${slug}-hd.mp4`);
+  // An upright film is one file at 1080 x 1920. A wide one is 1280 wide, plus 1920 wide for where it is shown large.
+  // --hd (a title on the home screen) adds the middle of the frame, upright, for a phone.
+  const [w, h] = crop ? crop.split(':').map(Number) : [info.width, info.height];
+  if (h > w) encode(1920, 24, 3600, `${slug}.mp4`);
+  else {
+    encode(1280, 21, 3200, `${slug}.mp4`);
+    if (w > 1280) encode(1920, 21, 6500, `${slug}-hd.mp4`);
+    if (hd) encode(1600, 23, 3600, `${slug}-tall.mp4`, 'crop=ih*9/16:ih,');
+  }
   makeLoopStills(slug);
   makePoster(input, slug, { at: at !== undefined ? at : from + Math.min(1.5, length / 2), force: at !== undefined, crop });
 }

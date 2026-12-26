@@ -38,7 +38,7 @@ for (const file of pages) {
   const isRedirect = html.includes('http-equiv="refresh"');
 
   const urls = [
-    ...[...html.matchAll(/\s(?:href|src|poster|data-src|data-poster|data-loop|data-loop-hd|data-preview)="([^"]+)"/g)].map((m) => m[1]),
+    ...[...html.matchAll(/\s(?:href|src|poster|data-src|data-poster|data-loop|data-loop-hd|data-loop-tall|data-src-hd|data-preview)="([^"]+)"/g)].map((m) => m[1]),
     ...[...html.matchAll(/\ssrcset="([^"]+)"/g)].flatMap((m) => m[1].split(',').map((part) => part.trim().split(/\s+/)[0])),
   ];
   for (const url of urls) {

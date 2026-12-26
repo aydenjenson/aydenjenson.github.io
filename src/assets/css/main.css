@@ -50,6 +50,7 @@
   --fg-dim: rgba(236, 231, 223, 0.6);
   --fg-faint: rgba(236, 231, 223, 0.34);
   --line: rgba(236, 231, 223, 0.14);
+  --error: #ff8a94;         /* only for a mistake in the contact form */
   --accent: var(--fg);      /* it was orange until 2026-12-23, when Ayden had the last of it taken out */
 
   /* Type */
@@ -331,7 +332,9 @@ a:hover .brackets, a:focus-visible .brackets { opacity: 1; transform: none; }
 
 .nav__brand { padding: 10px 0; font-size: 11.5px; font-weight: 600; letter-spacing: 0.045em; text-transform: uppercase; }
 .nav__links { display: flex; gap: clamp(18px, 3.2vw, 52px); }
-.nav__link { display: inline-flex; padding: 10px 0; }
+.nav__link { display: inline-flex; padding: 10px 0; transition: color var(--quick); }
+/* The page you are on is lit, as in the phone menu. On the home page all five are. */
+.nav__links:has(.is-current) .nav__link:not(.is-current, :hover, :focus-visible) { color: var(--fg-dim); }
 .nav__toggle { display: none; padding: 10px 0; font: inherit; letter-spacing: inherit; }
 .nav__toggle-close { display: none; }
 .menu-open .nav__toggle-open { display: none; }
@@ -375,6 +378,14 @@ a:hover .brackets, a:focus-visible .brackets { opacity: 1; transform: none; }
 .menu__link:nth-child(6) { --n: 5; }
 .menu__label { font-family: var(--serif); font-size: 26px; line-height: 1.08; letter-spacing: -0.005em; }
 .menu__foot { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; color: var(--fg-dim); }
+/* A phone held sideways: tighter, and it scrolls if it still does not fit */
+.menu { overflow-y: auto; overscroll-behavior: contain; }
+@media (max-height: 520px) {
+  .menu { padding-top: calc(var(--nav-h) - 10px); padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
+  .menu__link { padding: 5px 24px; }
+  .menu__label { font-size: 22px; }
+  .menu__foot { flex-direction: row; justify-content: center; gap: 28px; padding-top: 4px; }
+}
 
 /* 5. Shared overlays -------------------------------------------------------- */
 
@@ -684,7 +695,11 @@ a:hover .brackets, a:focus-visible .brackets { opacity: 1; transform: none; }
 .selected .section-head { border-top: 0; padding-bottom: 0; }
 .selected .section-head__title { font-family: var(--serif); font-weight: 400; font-size: calc(clamp(42px, 5vw, 84px) * var(--serif-k)); line-height: 1; letter-spacing: -0.02em; }
 .selected__rows { display: grid; gap: 56px; padding: var(--gap-block) var(--pad) 0; }
-.selected__row { display: flex; gap: 20px; }
+/* --m is the margin of the film border (MARGIN in src/lib/gate.js). The row reaches out by
+   it, so the picture inside the border lines up with the titles and the heading. */
+.selected { --m: 0.46vw; }
+.selected__row { display: flex; gap: calc(3.6vw - 2 * var(--m)); margin-inline: calc(-1 * var(--m)); }
+.selected .card :is(.card__title, .card__kind) { margin-inline: var(--m); }
 .card { flex: var(--r) 1 0; min-width: 0; }
 .card__link { display: block; }
 .card__media { position: relative; overflow: hidden; aspect-ratio: var(--r); background: var(--bg); }
@@ -695,17 +710,17 @@ a:hover .brackets, a:focus-visible .brackets { opacity: 1; transform: none; }
    warm light on one edge, in a different place on each card, that comes up with the picture. The film stops just inside
    the border's outer edge: when it ran all the way out, a hairline of video showed there
    on Ayden's iPhone. A clean, straight border was tried on 2026-12-24 (commit 8fbfaef). */
-.card__film { position: absolute; inset: 1%; overflow: hidden; background: var(--bg-2); }
+.card__film { position: absolute; inset: var(--in); overflow: hidden; background: var(--bg-2); }
 .gate { position: absolute; inset: 0; pointer-events: none; }
 .gate::before {
-  content: ""; position: absolute; inset: 1%; filter: var(--light, none);
+  content: ""; position: absolute; inset: var(--in); filter: var(--light, none);
   background: var(--burn);
 }
 .gate__edge { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--bg); stroke: var(--bg); stroke-opacity: 0.4; stroke-width: 20; }
 .gate__edge--phone { display: none; }
 /* Fresh Air has a film border inside its own footage ("ownBorder" in projects.json): zoomed in just enough to hide it */
-.card__film--zoom :is(img, video) { scale: 1.065; }
-.card .brackets { inset: 58px; }
+.card__film--zoom :is(img, video) { scale: 1.12; }
+.card .brackets { inset: 36px; }
 .card__title { margin-top: 14px; font-family: var(--serif); font-weight: 400; font-size: calc(clamp(22px, 2.1vw, 34px) * var(--serif-k)); line-height: 1.1; letter-spacing: -0.01em; text-wrap: balance; }
 .card__kind { margin-top: 5px; color: var(--fg-dim); }
 
@@ -815,6 +830,7 @@ a:hover .brackets, a:focus-visible .brackets { opacity: 1; transform: none; }
   opacity: 0.45; transition: opacity var(--small) var(--ease);
 }
 .grade__pick:hover, .grade__pick.is-active { opacity: 1; }
+[data-grade-link][data-off] { visibility: hidden; }
 
 /* 7. Work ------------------------------------------------------------------- */
 
@@ -1080,6 +1096,7 @@ html:not(.js) .film__line > :not(.film__back) { display: none; }
 .about__col .label { margin: 0; }
 .about__col--bio { grid-column: 7 / span 6; align-self: end; }
 .about__col--bio p { max-width: 52ch; color: var(--fg-dim); font-size: clamp(15px, 1.2vw, 18px); text-wrap: pretty; }
+.about__col--bio .link-arrow { color: var(--fg); }
 .about__col--bio .about__lead { font-family: var(--serif); font-size: calc(clamp(25px, 2.7vw, 44px) * var(--serif-k)); line-height: 1.1; letter-spacing: -0.012em; color: var(--fg); max-width: calc(26em / var(--serif-k)); }
 /* Details and What I Shoot sit side by side under the portrait and the bio,
    lined up with them (same left edges, same top), and about the same height:
@@ -1171,7 +1188,8 @@ html:not(.js) .film__line > :not(.film__back) { display: none; }
 .form__trap { position: absolute; left: -9999px; opacity: 0; pointer-events: none; }
 .field { display: grid; gap: 4px; }
 .field label, .field legend { color: var(--fg-dim); padding: 0; }
-.field label span { color: var(--fg-faint); }
+.field > label span { color: var(--fg-faint); } /* "(optional)" */
+.field .chip { color: var(--fg); }
 .field input, .field textarea {
   width: 100%; padding: 8px 0 12px;
   font-family: var(--serif); font-size: calc(clamp(24px, 2.5vw, 38px) * var(--serif-k)); line-height: 1.15; color: var(--fg);
@@ -1181,7 +1199,8 @@ html:not(.js) .film__line > :not(.film__back) { display: none; }
 }
 .field textarea { resize: vertical; min-height: 110px; }
 .field input:focus, .field textarea:focus { border-bottom-color: var(--fg); }
-.field.is-invalid input, .field.is-invalid textarea { border-bottom-color: var(--accent); }
+.field.is-invalid :is(input, textarea) { border-bottom-color: var(--error); box-shadow: 0 1px 0 var(--error); }
+.field.is-invalid > label { color: var(--error); }
 .field input:-webkit-autofill { -webkit-text-fill-color: var(--fg); transition: background-color var(--arrive); caret-color: var(--fg); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .chip { position: relative; cursor: pointer; }
@@ -1204,7 +1223,7 @@ html:not(.js) .film__line > :not(.film__back) { display: none; }
 .button:hover { background: var(--fg); color: var(--bg); }
 .button[disabled] { opacity: 0.5; pointer-events: none; }
 .form__status { color: var(--fg-dim); min-height: 1.3em; }
-.form__status.is-error { color: var(--accent); }
+.form__status.is-error { color: var(--error); }
 .form.is-sent .field, .form.is-sent .button { opacity: 0.35; pointer-events: none; }
 .contact__side { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 32px; }
 .contact__side > :first-child, .contact__side > p { grid-column: 1 / -1; }
@@ -1266,19 +1285,18 @@ html:not(.js) .film__line > :not(.film__back) { display: none; }
   .nav__links { display: none; }
   .nav__toggle { display: inline-flex; }
 
-  .selected__rows, .selected__row { display: grid; gap: 40px; }
-  .card--portrait { width: 62%; }
-  /* On a phone an upright film fills the width, trimmed to 4:5 (Ayden's pick, 2026-12-24) */
+  /* On a phone the films stand one under the other, and an upright one fills the width,
+     trimmed to 4:5 (Ayden's pick, 2026-12-24). A tablet keeps the rows of two. */
   @media (max-width: 640px) {
-    .card--portrait { width: auto; }
+    .selected__rows, .selected__row { display: grid; gap: 40px; }
     .card--portrait .card__media { aspect-ratio: 4 / 5; }
     /* The films run from one side of the screen to the other; the text keeps its place */
     .selected__rows { padding-inline: 0; }
-    .selected { overflow-x: clip; }
-    .selected .card__media { margin-inline: -2%; }   /* the border is the page's own color, so its outer part can sit off the screen */
-    .gate--two::before { background: var(--burn-phone); }
-    .gate--two .gate__edge { display: none; }
-    .gate--two .gate__edge--phone { display: block; }
+    .selected__row { margin-inline: 0; }
+    .card__film, .gate::before { inset: var(--in-phone); }
+    .gate::before { background: var(--burn-phone); }
+    .gate__edge { display: none; }
+    .gate__edge--phone { display: block; }
     .selected .card :is(.card__title, .card__kind) { margin-inline: var(--pad); }
   }
 
@@ -1342,6 +1360,8 @@ html:not(.js) .film__line > :not(.film__back) { display: none; }
   .footer__col--social .social { margin-top: 0; }
   .footer__base { display: grid; gap: 6px; margin-top: 22px; padding-top: 0; border: 0; }
   .footer__base p:first-child { order: 2; }
+  .footer__base p:first-child { display: flex; flex-wrap: wrap; column-gap: 14px; }
+  .footer__privacy { margin-left: 0; }
 
   .photos__grid { columns: 2; }
 
@@ -1398,6 +1418,13 @@ html:not(.js) .film__line > :not(.film__back) { display: none; }
   .hero__link { padding: 9px 10px; text-align: left; text-wrap: balance; }
   .hero__see { white-space: nowrap; }
 }
+/* Just wider than that, a long title can be wider than its third of the screen: it wraps,
+   so two titles never touch. */
+@media (min-width: 901px) and (max-width: 1100px) {
+  .hero__item { max-width: 100%; white-space: normal; }
+  .hero__link { text-align: left; text-wrap: balance; }
+  .hero__see { white-space: nowrap; }
+}
 /* Touch screens have no pointer for the blur spot to trail, and less room at the bottom */
 @media (max-width: 900px), (hover: none) {
   .hero__lens { display: none; }
@@ -1448,5 +1475,9 @@ html:not(.js) .film__line > :not(.film__back) { display: none; }
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; transition-delay: 0s !important; }
   .grain { animation: none; }
   .js [data-reveal], .js [data-reveal] img, .js .photo img, .js .word { opacity: 1 !important; transform: none !important; filter: none !important; clip-path: none !important; }
-  .marquee__track { animation: none; }
+  /* Standing still, the strip would show only its first few names: all of them, on as many lines as it takes */
+  .marquee { width: auto; padding: 0 var(--pad); }
+  .marquee__track { animation: none; flex: 1; flex-wrap: wrap; row-gap: 24px; }
+  .marquee__track[aria-hidden] { display: none; }
+  .marquee__track li::after { content: none; }
 }

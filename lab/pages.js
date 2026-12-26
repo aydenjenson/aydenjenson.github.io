@@ -9,6 +9,7 @@
 //
 //   /lab/      the options page
 //   /lab/home/ and /lab/photo/   effects to try on a copy of the real page (tryouts.js)
+//   /lab/backgrounds/            the page background from now to gray, on the real pages (backgrounds.js)
 //
 // When Ayden picks an option, build it into src/ properly and remove it here.
 // Styles: lab/assets/lab.css. Behaviour: lab/assets/lab.js.
@@ -41,6 +42,7 @@
 import { esc, html } from '../src/lib/html.js';
 import { labPage, section } from './shared.js';
 import { tryoutPages } from './tryouts.js';
+import { backgroundsPage } from './backgrounds.js';
 
 // The stand-in reel on the home page is five clips. Rough start time of each, in seconds.
 const REEL_SEGMENTS = [
@@ -161,5 +163,5 @@ function indexPage(ctx) {
 }
 
 export function labPages(ctx) {
-  return [indexPage(ctx), ...tryoutPages(ctx)];
+  return [indexPage(ctx), backgroundsPage(), ...tryoutPages(ctx)];
 }

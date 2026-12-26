@@ -109,7 +109,8 @@ export function posterImg(p, { lazy = true, cls = '', small = false, alt = '' } 
 export function loopVideo(p, { mode = 'hover' } = {}) {
   const src = p.loop?.sd || p.loop?.hd;
   if (!src) return '';
-  return `<video class="loop" muted loop playsinline preload="none" data-loop-video="${mode}" data-src="${esc(src)}" aria-hidden="true" tabindex="-1"></video>`;
+  const hd = p.loop.hd && p.loop.hd !== src ? ` data-src-hd="${esc(p.loop.hd)}"` : '';
+  return `<video class="loop" muted loop playsinline preload="none" data-loop-video="${mode}" data-src="${esc(src)}"${hd} aria-hidden="true" tabindex="-1"></video>`;
 }
 
 /** Responsive <img> for a scanned media image ({ src, width, height, sources }). */
@@ -164,7 +165,7 @@ export function gradeSection(ctx, { title, text } = {}) {
         ${pairs.map((pair, i) => html`
         <li><button class="grade__pick${i === 0 ? ' is-active' : ''}" type="button" data-grade-pick data-after="${esc(pair.after.src)}" data-before="${esc(pair.before.src)}" data-alt="${esc(alt(pair))}" data-href="${pair.project ? pair.project.url : ''}" aria-pressed="${i === 0}"><span>${esc(pair.label)}</span></button></li>`)}
       </ol>` : ''}
-      <a class="link-arrow hover-blur" href="${first.project ? first.project.url : '/work/'}" data-grade-link${first.project ? '' : ' hidden'}>${chars('See this project')}<span class="link-arrow__icon" aria-hidden="true">${ARROW}</span></a>
+      <a class="link-arrow hover-blur" href="${first.project ? first.project.url : '/work/'}" data-grade-link${first.project ? '' : ' data-off'}>${chars('See this project')}<span class="link-arrow__icon" aria-hidden="true">${ARROW}</span></a>
     </div>
   </div>
 </section>`;

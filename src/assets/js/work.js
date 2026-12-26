@@ -57,7 +57,7 @@ export default function initWork() {
     pictures(layer);
     let video = $('video', layer);
     if (video) return video;
-    const src = (window.innerWidth >= 1100 && layer.dataset.loopHd) || layer.dataset.loop || layer.dataset.loopHd;
+    const src = layer.dataset.loopHd || layer.dataset.loop; // it fills the screen, on a phone too
     if (!src || reduced || saveData) return null;
     video = document.createElement('video');
     video.className = 'work__media';

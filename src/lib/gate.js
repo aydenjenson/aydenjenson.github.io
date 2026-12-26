@@ -4,17 +4,23 @@
 //
 // Every card gets a border drawn for its own shape, so nothing is ever stretched:
 // a wider film gets a longer rough edge, not a pulled one. The same film always
-// gets the same border. The drawing is 10000 units on its middle side (the square
-// root of width x height), and the border is about 3 to 4.5% of a 4:3 picture.
+// gets the same border.
 //
-// To make every border thinner or thicker, change THICKNESS: 0.5 is half as thick.
+// One scale for all cards: a whole row is ROW units wide on a computer, and one card
+// is PHONE units wide on a phone. So the rough edge, the corners and the margin are
+// the same size on every film, wide or upright, and the pictures in a row line up at
+// the top and the bottom. (Until 2026-12-25 the border grew with each film's area,
+// and they were up to 11px apart.) The margin is only what hides the straight edge
+// of the film: main.css moves the cards out by it (--m), so the picture itself starts
+// where its title starts.
+//
 // To make the edge rougher or smoother, change ROUGH: 1 is how it was at first, which
 // Ayden found too rough; 0 is a clean line.
 
-const SIZE = 10000;
-const THICKNESS = 1;
+export const ROW = 22900;
+export const PHONE = 10600;
+const MARGIN = 110; // --m in main.css is this much of a row
 const ROUGH = 0.55;
-const BORDER = { left: 390, right: 485, top: 300, bottom: 380 };
 const CORNERS = { tl: 430, tr: 390, br: 820, bl: 480 }; // the bottom right is the roundest
 const STEP = 45;                                    // distance between two points of the edge
 
@@ -31,10 +37,7 @@ function random(text) {
 
 /** The outline of the opening, as an SVG path with the picture's edge around it. */
 function outline(w, h, rnd) {
-  // How far each side sits from the edge of the picture.
-  const side = (name) => BORDER[name] * THICKNESS * (0.97 + rnd() * 0.06);
-  const [t, r, b, l] = ['top', 'right', 'bottom', 'left'].map(side);
-  const [x0, y0, x1, y1] = [l, t, w - r, h - b];
+  const [x0, y0, x1, y1] = [MARGIN, MARGIN, w - MARGIN, h - MARGIN];
   const { tl, tr, br, bl } = CORNERS;
 
   // Points along the smooth shape, clockwise from the top left, each with the way "in".
@@ -101,16 +104,17 @@ const BURNS = [
   { side: 'right', at: 0.62 },
 ];
 const BURN = { deep: 250, long: 620, strip: 130 }; // same units as the border
-const INSET = 0.01;                                // main.css keeps the light 1% inside the card
+const pc = (n) => `${(n * 100).toFixed(2)}%`;
+
+/** Where the film and the light stop: halfway under the margin. For the CSS property "inset". */
+export const inset = (w, h) => `${pc(MARGIN / 2 / h)} ${pc(MARGIN / 2 / w)}`;
 
 /** The warm light for the card at this place in the row of cards, as a CSS background. */
-export function burn(ratio, index) {
+export function burn(w, h, index) {
   const { side, at } = BURNS[index % BURNS.length];
-  const w = SIZE * Math.sqrt(ratio), h = SIZE / Math.sqrt(ratio);
   const upright = side === 'left' || side === 'right';
-  const [across, along] = (upright ? [w, h] : [h, w]).map((n) => n * (1 - 2 * INSET));
-  const pc = (n) => `${(n * 100).toFixed(2)}%`;
-  const edge = (BORDER[side] * THICKNESS) / across - INSET / (1 - 2 * INSET); // from that side to the opening
+  const [across, along] = (upright ? [w, h] : [h, w]).map((n) => n - MARGIN);
+  const edge = MARGIN / 2 / across; // from that side to the opening
   const far = side === 'right' || side === 'bottom';
   const spot = pc(far ? 1 - edge : edge);
   const size = [pc(BURN.deep / across), pc(BURN.long / along)];
@@ -121,9 +125,8 @@ export function burn(ratio, index) {
     + `linear-gradient(to ${inward},rgba(255,138,60,.22) ${pc(edge)},transparent ${pc(edge + BURN.strip / across)})`;
 }
 
-/** The border for one picture: `ratio` is its width over its height. */
-export function filmGate(ratio, seed, cls = '') {
-  const w = Math.round(SIZE * Math.sqrt(ratio));
-  const h = Math.round(SIZE / Math.sqrt(ratio));
+/** The border for one picture, `w` by `h` units. */
+export function filmGate(width, height, seed, cls = '') {
+  const w = Math.round(width), h = Math.round(height);
   return `<svg class="gate__edge${cls ? ` ${cls}` : ''}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M-99-99H${w + 99}V${h + 99}H-99z${outline(w, h, random(seed))}"/></svg>`;
 }

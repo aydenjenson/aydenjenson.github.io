@@ -19,7 +19,7 @@ Ask Claude: **"Start the preview."** The site opens in the Browser pane inside t
 ## What you have
 
 - A complete site: Home, Video, a page for each of 16 projects, Photo, Services, About, Contact, and a short Privacy page linked in the footer. (The menu says Video and Photo, as you asked. The page addresses still end in `/work/` and `/photography/`.)
-- 19 of your films play straight from the site. They all start by themselves without sound; click the picture or the speaker and the film starts over with sound. The other 5 are on YouTube: a silent preview plays behind the play button, and pressing play opens the YouTube film.
+- 19 of your films play straight from the site. They all start by themselves without sound; click the picture and the film starts over with sound; the speaker turns the sound on where the film is. The other 5 are on YouTube: a silent preview plays behind the play button, and pressing play opens the YouTube film.
 - Every project except the TrayAye music video has a silent preview loop. It plays by itself wherever that project is on screen: the home page, the Video page, the Services examples, the showreel on the About page, and "Next film" at the bottom of a film's page. Off screen it stops, so phones don't load everything at once.
 - 76 photos, the ones you kept, grouped by matching color palettes: golden sunsets first, black and white last. The photos you didn't keep are hidden, not deleted.
 - Search setup for "videographer / cinematographer in Mankato, MN": page titles, descriptions, a Services page, a sitemap and the structured data Google reads.
@@ -91,7 +91,7 @@ Free plan: 250 messages a month.
 What is left of this step:
 
 - **Adobe Portfolio** no longer receives your visitors. You said on November 18 that it is part of a plan you use for other things, so it stays as it is.
-- **A contact@aydenjenson.com address.** You chose the free kind on November 18: mail sent to it lands in your Gmail, and your replies still show your Gmail address. You add it yourself at Namecheap in about two minutes (the steps are in `review/REPORT-DOMAIN-EMAIL.md`). The site keeps showing your Gmail address until you tell me the new one works and that you want it swapped.
+- **Your contact@aydenjenson.com address works.** A test on December 25 reached your Gmail. The site shows that address now. Your replies still show your Gmail address. Messages sent with the contact form are separate: they go to the address your Web3Forms key belongs to.
 - **Do not change the records below.** They are what keeps the site on your domain. The steps stay here only as a record of what was set.
 
 You do **not** need to transfer the domain. It stays registered at Namecheap. You only change where it points. Your email forwarding is not affected as long as you leave the mail records alone.
@@ -201,7 +201,7 @@ I searched this PC and the Passport drive for these and did not find them, so th
 How to get the files:
 
 - **Best:** the original exports from your Google Drive.
-- **Fast:** YouTube Studio → Content → the three dots next to a video → Download. That gives you a 720p copy of your own upload, which is enough for a loop.
+- **Fast:** YouTube Studio → Content → the three dots next to a video → Download. That gives you a 720p copy of your own upload, which works for a loop. The original export looks sharper, so send that when you have it.
 
 Put the files in one folder and tell Claude: **"Make preview loops from the files in `C:\...\folder`."**
 

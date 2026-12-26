@@ -39,7 +39,7 @@ export function contactPage(ctx) {
       <fieldset class="field field--chips" data-reveal>
         <legend>What do you need?</legend>
         <div class="chips">
-          ${types.map((t, i) => `<label class="chip"><input type="radio" name="project_type" value="${esc(t)}"${i === 0 ? ' checked' : ''}><span>${esc(t)}</span></label>`)}
+          ${types.map((t) => `<label class="chip"><input type="radio" name="project_type" value="${esc(t)}" data-service="${esc(t.toLowerCase().replace(/[^a-z0-9]+/g, '-'))}"><span>${esc(t)}</span></label>`)}
         </div>
       </fieldset>` : ''}
       <div class="field" data-reveal>
