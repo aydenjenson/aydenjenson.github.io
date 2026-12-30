@@ -1,0 +1,44 @@
+# Build output (GitHub Actions builds this itself from the source)
+dist/
+
+# Node
+node_modules/
+npm-debug.log*
+
+# Original, full-size camera files never go in the repo. Only the web-sized
+# copies that tools/media.js writes into media/ are committed.
+_originals/
+*.mov
+*.MOV
+*.raf
+*.RAF
+*.dng
+*.DNG
+
+# Records of where original files live. They contain local folder paths, so they
+# are not published.
+tools/media-sources.json
+tools/photo-sources.json
+
+# Working notes, the owner's guide, design options, and local settings. This
+# repository is public, so these stay on the PC the site is made on.
+CLAUDE.local.md
+review/
+lab/
+.claude/
+docs/GUIDE.md
+docs/NEEDS-FROM-AYDEN.md
+
+# The heading font, Gambarino. Its license (ITF Free Font License, Fontshare)
+# allows hosting it on the site but not passing the file on through
+# a public repository, and this repository is public. `node tools/fonts.js`
+# downloads it from Fontshare: once on this PC, and again each time the site
+# is published (see .github/workflows/deploy.yml).
+src/assets/fonts/Gambarino-Regular.woff2
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
