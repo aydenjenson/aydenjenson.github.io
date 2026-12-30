@@ -9,7 +9,8 @@
 //      click the name   back to the reel
 //    On phones there is no hover: tap a title to open it, tap "See project" to
 //    go to its page, tap the name to return to the reel. The titles are
-//    scattered there too, one to a row (three above the name, three below).
+//    scattered there too, one to a row: a random four of the six on each
+//    opening of the page, two above the name and two below.
 //    The CSS in main.css (section 6) does the moving; this file only adds and
 //    removes the classes is-left / is-right / is-hovered / is-active.
 // 2. A soft blur spot trails the pointer while it is over the name.
@@ -21,6 +22,8 @@
 import { $, $$, lerp, clamp, reduced, saveData, ticker } from './util.js';
 
 const T = 700; // milliseconds; keep in step with --hero-t in main.css
+const PHONE_TITLES = 4; // how many titles a phone shows; the rows are in main.css (.hero__grid.is-four)
+const PHONE_DRIFT = 0.2; // how much of its cell a title may use up and down on a phone, 0 to 1
 
 export default function initHome() {
   initHero();
@@ -38,6 +41,7 @@ function initHero() {
   const nameButton = $('[data-hero-name]', hero);
   const lens = $('[data-hero-lens]', hero);
   const items = $$('[data-hero-item]', hero);
+  const grid = $('[data-hero-grid]', hero);
   const layers = new Map($$('[data-hero-layer]', hero).map((el) => [el.dataset.heroLayer, el]));
   const layerOf = (item) => layers.get(item.dataset.project);
   const seeLink = (item) => $('[data-hero-see]', item);
@@ -143,7 +147,32 @@ function initHero() {
   // free room in the cell, so resizing the window (or a phone hiding its
   // address bar) moves the titles in proportion instead of reshuffling them.
   const spots = new Map(items.map((item) => [item, [Math.random(), Math.random()]]));
+
+  // A phone shows four of the titles, picked and ordered at random each time the page opens.
+  const deck = [...items];
+  for (let i = deck.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  const picked = deck.slice(0, PHONE_TITLES);
+  const deal = items.length > PHONE_TITLES;
+  const firstSide = Math.random() < 0.5 ? 0 : 1; // going down the screen, the four take turns: left, right, left, right
+  function pick() {
+    const four = deal && narrow.matches;
+    grid.classList.toggle('is-four', four);
+    items.forEach((item) => {
+      const at = picked.indexOf(item);
+      const cell = item.parentElement;
+      cell.hidden = four && at < 0;
+      // Rows 1 and 2 are above the name, row 3 is the name's own, rows 4 and 5 are below it.
+      cell.style.gridRow = four && at >= 0 ? String(at < 2 ? at + 1 : at + 2) : '';
+    });
+    // The window was made narrow while a project that is now left out was open.
+    if (activeItem && activeItem.parentElement.hidden) backToReel();
+  }
+
   function place() {
+    pick();
     items.forEach((item) => {
       const [fx, fy] = spots.get(item);
       // Measure the title at the corner of its cell, where it has the whole
@@ -153,8 +182,13 @@ function initHero() {
       item.classList.add('is-placed');
       const cell = item.parentElement.getBoundingClientRect();
       const self = item.getBoundingClientRect();
-      item.style.left = `${(fx * Math.max(0, cell.width - self.width - 1)).toFixed(1)}px`;
-      item.style.top = `${(fy * Math.max(0, cell.height - self.height)).toFixed(1)}px`;
+      const at = picked.indexOf(item);
+      const four = grid.classList.contains('is-four') && at >= 0;
+      const across = four ? ((at + firstSide) % 2 ? 0.75 : 0) + fx * 0.25 : fx;
+      item.style.left = `${(across * Math.max(0, cell.width - self.width - 1)).toFixed(1)}px`;
+      // On a phone the rows stay near the middle of their cells, so no title sits far from the others.
+      const down = narrow.matches ? 0.5 + (fy - 0.5) * PHONE_DRIFT : fy;
+      item.style.top = `${(down * Math.max(0, cell.height - self.height)).toFixed(1)}px`;
     });
     setSides();
   }

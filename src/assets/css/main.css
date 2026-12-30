@@ -611,7 +611,7 @@ a:hover .brackets, a:focus-visible .brackets { opacity: 1; transform: none; }
 
 /* A phone held upright. Safari's bar floats over the page, so a hero that stops where
    the bar starts (100svh) leaves a strip under it with the tagline showing. The footage therefore runs on past the bar, a little
-   further than any phone needs, while the name, the titles, and the bottom row keep to
+   further than any phone needs, while the name and the titles keep to
    the part of the screen above the bar.
    100svh should stop at the bar, but an iPhone can report nearly the whole screen. --screen is the
    real height of a phone's screen (the head script in layout.js sets it): what is clear between the
@@ -623,10 +623,23 @@ a:hover .brackets, a:focus-visible .brackets { opacity: 1; transform: none; }
   }
   .hero__title { top: calc(var(--clear) / 2); }
   .hero__grid { bottom: auto; height: var(--clear); }
-  .hero__foot { bottom: calc(100% - var(--clear) + max(calc(var(--pad) - 8px), env(safe-area-inset-bottom))); }
-  /* The soft dark band sits behind the bottom row and fades out both ways */
+  /* The bottom row (Play reel, the logos) rides along at the bottom of the screen until the end
+     of the footage reaches it, then leaves with it. The two parts that ride are the only ones in
+     the grid; everything else in the hero is placed absolutely. --low lifts the row by whatever
+     100svh overstates, so it never starts out under Safari's bar. */
+  .hero {
+    display: grid; grid-template-columns: minmax(0, 1fr); align-items: end;
+    --gap: max(calc(var(--pad) - 8px), env(safe-area-inset-bottom));
+    --low: max(calc(100svh - var(--clear)), 0px);
+  }
+  .hero__foot {
+    position: sticky; grid-area: 1 / 1; left: auto; right: auto;
+    bottom: calc(var(--low) + var(--gap)); margin: 0 var(--pad) var(--gap);
+  }
+  /* The soft dark band sits behind the bottom row, rides with it, and fades out both ways */
   .hero__bar--bottom {
-    bottom: calc(100% - var(--clear) - 34px); height: 109px;
+    position: sticky; grid-area: 1 / 1; left: auto; right: auto;
+    bottom: calc(var(--low) - 34px); margin-bottom: -34px; height: 109px;
     -webkit-mask-image: linear-gradient(0deg, transparent 0%, #000 40%, #000 60%, transparent 100%);
     mask-image: linear-gradient(0deg, transparent 0%, #000 40%, #000 60%, transparent 100%);
   }
@@ -1393,7 +1406,8 @@ html:not(.js) .film__line > :not(.film__back) { display: none; }
 
 /* Phones: the six titles sit one to a row, three above the name and three
    below, each dropped at a random spot across its row. It is the 3 x 2 grid of
-   the computer layout turned on its side. Tap a title to open it full screen (it
+   the computer layout turned on its side. The script then leaves four of them, two
+   above and two below (.is-four). Tap a title to open it full screen (it
    turns into "See project"), tap the name to go back to the reel. */
 @media (max-width: 900px) {
   .hero__grid {
@@ -1406,10 +1420,19 @@ html:not(.js) .film__line > :not(.film__back) { display: none; }
   .hero__cell:nth-child(4) { grid-row: 5; }
   .hero__cell:nth-child(5) { grid-row: 6; }
   .hero__cell:nth-child(6) { grid-row: 7; }
+  /* Four titles keep close to the name: two rows above it and two below. The 88px
+     is the name, the line under it, and some air around them, and the rows are centered on the screen like the name is.
+     The 165px keeps the titles about as wide as the name, so all of it reads as one group. */
+  .hero__grid.is-four { grid-template-rows: 72px 72px 88px 72px 72px; align-content: center; gap: 0; padding: 0 max(12px, calc(50% - 165px)); }
   /* A long title may wrap on a narrow phone instead of running off the screen */
   .hero__item { max-width: 100%; white-space: normal; }
   .hero__link { padding: 9px 10px; text-align: left; text-wrap: balance; }
   .hero__see { white-space: nowrap; }
+}
+/* A phone held upright: small titles, so the footage shows. The padding grows by what the
+   text gave up, so the area to tap stays as large as before. */
+@media (max-width: 640px) {
+  .hero__link { font-size: 9px; padding: 10.8px 10px; }
 }
 /* Just wider than that, a long title can be wider than its third of the screen: it wraps,
    so two titles never touch. */
