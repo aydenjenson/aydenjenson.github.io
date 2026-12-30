@@ -1405,29 +1405,30 @@ html:not(.js) .film__line > :not(.film__back) { display: none; }
 }
 
 /* Phones: the six titles sit one to a row, three above the name and three
-   below, each dropped at a random spot across its row. It is the 3 x 2 grid of
-   the computer layout turned on its side. The script then leaves four of them, two
-   above and two below (.is-four). Tap a title to open it full screen (it
+   below, close to it and about as wide as it is, so all of it reads as one group.
+   The script picks their order and shifts each one a little. Tap a title to open it full screen (it
    turns into "See project"), tap the name to go back to the reel. */
 @media (max-width: 900px) {
+  /* The 88px is the name, the line under it, and some air around them. The rows are centered on
+     the screen like the name is, and on a short screen they shrink evenly. The padding keeps them
+     clear of the menu and the bottom row; the 165px keeps the titles about as wide as the name. */
   .hero__grid {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: repeat(3, minmax(0, 1fr)) 92px repeat(3, minmax(0, 1fr));
-    gap: 8px 0;
-    padding: calc(var(--nav-h) + 4px) 12px calc(62px + env(safe-area-inset-bottom));
+    grid-template-rows: repeat(3, minmax(0, 60px)) 88px repeat(3, minmax(0, 60px));
+    align-content: center; gap: 0;
+    padding: max(calc(var(--nav-h) + 4px), calc(54px + env(safe-area-inset-bottom))) max(12px, calc(50% - 165px));
   }
   .hero__cell { margin: 0; }
+  /* Until the script gives each title its row, the last three stay below the name */
   .hero__cell:nth-child(4) { grid-row: 5; }
   .hero__cell:nth-child(5) { grid-row: 6; }
   .hero__cell:nth-child(6) { grid-row: 7; }
-  /* Four titles keep close to the name: two rows above it and two below. The 88px
-     is the name, the line under it, and some air around them, and the rows are centered on the screen like the name is.
-     The 165px keeps the titles about as wide as the name, so all of it reads as one group. */
-  .hero__grid.is-four { grid-template-rows: 72px 72px 88px 72px 72px; align-content: center; gap: 0; padding: 0 max(12px, calc(50% - 165px)); }
   /* A long title may wrap on a narrow phone instead of running off the screen */
   .hero__item { max-width: 100%; white-space: normal; }
   .hero__link { padding: 9px 10px; text-align: left; text-wrap: balance; }
   .hero__see { white-space: nowrap; }
+  /* Lighter than on a computer, so the titles stay quiet beside the name */
+  .hero__link, .hero__see { font-weight: 400; }
 }
 /* A phone held upright: small titles, so the footage shows. The padding grows by what the
    text gave up, so the area to tap stays as large as before. */
